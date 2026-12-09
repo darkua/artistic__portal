@@ -1,4 +1,5 @@
 import { useState, useCallback, useEffect } from 'react'
+import { toast } from 'sonner'
 
 interface UseEditableOptions {
   dataPath: string
@@ -38,7 +39,7 @@ export function useEditable({ initialValue, onSave }: UseEditableOptions) {
         setIsEditing(false)
       } catch (error) {
         console.error('Error saving:', error)
-        alert('Error saving changes. Please try again.')
+        toast.error('Could not save', { description: error instanceof Error ? error.message : String(error) })
       } finally {
         setIsSaving(false)
       }

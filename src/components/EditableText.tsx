@@ -1,4 +1,6 @@
+import { toast } from 'sonner'
 import { useEditable } from '../hooks/useEditable'
+import { api } from '../lib/admin'
 
 interface EditableTextProps {
   dataPath: string
@@ -43,29 +45,11 @@ function parseTextWithLinks(text: string): React.ReactNode {
   })
 }
 
-// If VITE_API_URL is not set, we use a relative /api base so that Vite can proxy to the backend.
-const API_BASE_URL = (import.meta as any).env.VITE_API_URL || ''
-
 async function saveText(dataPath: string, value: string, language?: 'en' | 'es') {
-  const base = API_BASE_URL || ''
-  const response = await fetch(`${base}/api/portfolio`, {
+  return api<{ translation?: { translated: boolean; reason?: string; language?: string } | null }>('/api/portfolio', {
     method: 'PUT',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      path: dataPath,
-      value,
-      language,
-    }),
+    body: JSON.stringify({ path: dataPath, value, language }),
   })
-
-  if (!response.ok) {
-    const error = await response.json()
-    throw new Error(error.error || 'Failed to save')
-  }
-
-  return response.json()
 }
 
 export default function EditableText({
@@ -96,9 +80,16 @@ export default function EditableText({
     language: effectiveLanguage,
     initialValue: children,
     onSave: async (newValue) => {
-      await saveText(dataPath, newValue, effectiveLanguage)
-      // Reload the page to reflect changes
-      window.location.reload()
+      const result = await saveText(dataPath, newValue, effectiveLanguage)
+      // The page refreshes on its own (live update from the editor server).
+      const translation = result?.translation
+      if (translation && !translation.translated) {
+        toast.warning('Saved, but not translated', { description: translation.reason, duration: 8000 })
+      } else if (translation?.translated) {
+        toast.success(`Saved and translated to ${translation.language === 'en' ? 'English' : 'Spanish'}`)
+      } else {
+        toast.success('Saved')
+      }
     },
   })
 

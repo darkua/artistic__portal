@@ -1,67 +1,10 @@
 /**
- * Serves Open Graph HTML to social crawlers for work pages listed in /og-works.json.
- * Humans get the normal SPA from ASSETS. Test: /works/25?og=1
+ * Cloudflare Worker: Open Graph for selected /works/:id URLs + SPA fallback for all routes.
  */
+import { buildOgHtml, shouldServeOgHtml } from '../scripts/og-meta.mjs'
 
-const CRAWLER_UA =
-  /facebookexternalhit|Facebot|Twitterbot|LinkedInBot|WhatsApp|Slackbot|TelegramBot|Discordbot|Pinterest|Googlebot/i
-
-/** @type {Record<string, { siteUrl: string, path: string, title: string, description: string, image: string, videoEmbed?: string | null, type: string }> | null} */
+/** @type {Record<string, object> | null} */
 let ogCache = null
-
-function escapeHtml(str) {
-  return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/"/g, '&quot;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-}
-
-function buildOgHtml(entry) {
-  const canonical = `${entry.siteUrl}${entry.path}`
-  const title = escapeHtml(entry.title)
-  const description = escapeHtml(entry.description)
-  const image = escapeHtml(entry.image)
-  const type = escapeHtml(entry.type || 'website')
-
-  const videoTags = entry.videoEmbed
-    ? `
-    <meta property="og:video" content="${escapeHtml(entry.videoEmbed)}" />
-    <meta property="og:video:secure_url" content="${escapeHtml(entry.videoEmbed)}" />
-    <meta property="og:video:type" content="text/html" />
-    <meta property="og:video:width" content="1280" />
-    <meta property="og:video:height" content="720" />
-    <meta name="twitter:card" content="player" />
-    <meta name="twitter:player" content="${escapeHtml(entry.videoEmbed)}" />
-    <meta name="twitter:player:width" content="1280" />
-    <meta name="twitter:player:height" content="720" />`
-    : `
-    <meta name="twitter:card" content="summary_large_image" />`
-
-  return `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <title>${title}</title>
-  <link rel="canonical" href="${escapeHtml(canonical)}" />
-  <meta property="og:type" content="${type}" />
-  <meta property="og:url" content="${escapeHtml(canonical)}" />
-  <meta property="og:site_name" content="Elma Hache" />
-  <meta property="og:title" content="${title}" />
-  <meta property="og:description" content="${description}" />
-  <meta property="og:image" content="${image}" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />${videoTags}
-  <meta name="twitter:title" content="${title}" />
-  <meta name="twitter:description" content="${description}" />
-  <meta name="twitter:image" content="${image}" />
-  <meta http-equiv="refresh" content="0;url=${escapeHtml(canonical)}" />
-</head>
-<body>
-  <p><a href="${escapeHtml(canonical)}">${title}</a></p>
-</body>
-</html>`
-}
 
 async function loadOgWorks(env) {
   if (ogCache) return ogCache
@@ -74,33 +17,66 @@ async function loadOgWorks(env) {
   return ogCache
 }
 
+/** Static file extensions that should not fall back to index.html */
+const STATIC_EXT = /\.(avif|css|gif|ico|jpeg|jpg|js|json|map|mjs|mp4|pdf|png|svg|txt|webp|woff2?|xml)$/i
+
+function wantsHtmlPage(request) {
+  if (request.method !== 'GET' && request.method !== 'HEAD') return false
+  const accept = request.headers.get('Accept') || ''
+  return accept.includes('text/html') || accept.includes('*/*')
+}
+
+/**
+ * With run_worker_first, asset 404s are not rewritten to index.html unless we do it here.
+ */
+async function fetchAssetWithSpaFallback(request, env) {
+  const response = await env.ASSETS.fetch(request)
+  if (response.status !== 404) return response
+
+  const url = new URL(request.url)
+  if (STATIC_EXT.test(url.pathname)) return response
+  if (!wantsHtmlPage(request)) return response
+
+  const indexRequest = new Request(new URL('/index.html', url.origin), {
+    method: request.method,
+    headers: request.headers,
+  })
+  return env.ASSETS.fetch(indexRequest)
+}
+
 export default {
   /** @param {Request} request @param {{ ASSETS: { fetch: (req: Request) => Promise<Response> } }} env */
   async fetch(request, env) {
     const url = new URL(request.url)
+
+    // Build version (see scripts/write-version.mjs): never cached, so the editor sees a new deploy at once.
+    if (url.pathname === '/version.json') {
+      const asset = await env.ASSETS.fetch(new Request(new URL('/version.json', url.origin)))
+      const headers = new Headers(asset.headers)
+      headers.set('Cache-Control', 'no-store')
+      headers.set('Access-Control-Allow-Origin', '*')
+      return new Response(asset.body, { status: asset.status, headers })
+    }
+
     const match = url.pathname.match(/^\/works\/(\d+)\/?$/)
-    if (!match) {
-      return env.ASSETS.fetch(request)
+
+    if (match) {
+      const ogWorks = await loadOgWorks(env)
+      const entry = ogWorks[match[1]]
+      if (entry) {
+        const forceOg = url.searchParams.get('og') === '1'
+        const ua = request.headers.get('User-Agent') || ''
+        if (shouldServeOgHtml({ userAgent: ua, forceOg })) {
+          return new Response(buildOgHtml(entry, { includeRedirect: !forceOg }), {
+            headers: {
+              'Content-Type': 'text/html; charset=utf-8',
+              'Cache-Control': 'public, max-age=300',
+            },
+          })
+        }
+      }
     }
 
-    const workId = match[1]
-    const ogWorks = await loadOgWorks(env)
-    const entry = ogWorks[workId]
-    if (!entry) {
-      return env.ASSETS.fetch(request)
-    }
-
-    const ua = request.headers.get('User-Agent') || ''
-    const forceOg = url.searchParams.get('og') === '1'
-    if (!forceOg && !CRAWLER_UA.test(ua)) {
-      return env.ASSETS.fetch(request)
-    }
-
-    return new Response(buildOgHtml(entry), {
-      headers: {
-        'Content-Type': 'text/html; charset=utf-8',
-        'Cache-Control': 'public, max-age=300',
-      },
-    })
+    return fetchAssetWithSpaFallback(request, env)
   },
 }

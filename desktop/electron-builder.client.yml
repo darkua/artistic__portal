@@ -1,0 +1,7 @@
+# Client installers: same as electron-builder.yml, but they carry built-in settings (secrets),
+# so they go to a separate folder with a "-client" name. They are never uploaded (--publish never);
+# the publish settings stay so the app still finds updates in the public GitHub Releases.
+extends: ./electron-builder.yml
+directories:
+  output: release-client
+artifactName: Portfolio-Editor-${version}-${os}-${arch}-client.${ext}

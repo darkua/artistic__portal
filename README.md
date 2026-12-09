@@ -41,6 +41,17 @@ The site will be available at `http://localhost:5173`
 npm run build
 ```
 
+### Editing content
+
+```bash
+npm run dev:admin   # site in edit mode (double-click texts, upload/reorder images)
+npm run dev:server  # editor API on :8082 (writes src/data/portfolioData.json and public/)
+```
+
+Editing a text in one language translates it into the other automatically. In dev the default translator is a local Ollama; choose another under **Settings** in the editor.
+
+For people who edit the site without a development setup, there is a **desktop app** (macOS and Windows) with a Publish button. See [desktop/README.md](desktop/README.md).
+
 ### Preview Production Build
 
 ```bash

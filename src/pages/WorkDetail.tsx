@@ -1,7 +1,8 @@
 import React, { useEffect, useState, useRef } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { useTranslation } from '../hooks/useTranslation'
-import portfolioData from '../data/portfolioData.json'
+import { usePortfolioData } from '../data/PortfolioDataProvider'
+import { IS_ADMIN } from '../lib/admin'
 import { ArrowLeft } from 'lucide-react'
 import { isYouTubeUrl, extractYouTubeId, getYouTubeEmbedUrl } from '../utils/youtube'
 import EditableText from '../components/EditableText'
@@ -57,19 +58,13 @@ export default function WorkDetail() {
   
   // All hooks must be declared before any conditional returns
   // Use static import for initial state, update from API responses and HMR
+  const portfolioData = usePortfolioData()
   const [portfolioDataState, setPortfolioDataState] = useState<any>(portfolioData)
   const [isLoadingData, setIsLoadingData] = useState(false)
-
-  // In development, watch for JSON file changes via HMR
+  // Follow content updates (editor mode refreshes them live from the editor server)
   useEffect(() => {
-    if ((import.meta as any).hot) {
-      (import.meta as any).hot.accept('/src/data/portfolioData.json', (newModule: any) => {
-        if (newModule) {
-          setPortfolioDataState(newModule.default)
-        }
-      })
-    }
-  }, [])
+    setPortfolioDataState(portfolioData)
+  }, [portfolioData])
   const [images, setImages] = useState<WorkImage[]>([])
   const [videos, setVideos] = useState<WorkVideo[]>([])
   
@@ -93,7 +88,7 @@ export default function WorkDetail() {
   // Load favorites so we can show which images are already selected for the hero
   // Skip API calls in production (static mode)
   useEffect(() => {
-    if ((import.meta as any).env?.PROD) return // Static mode, skip API
+    if (!IS_ADMIN) return // Static mode, skip API
     
     let isMounted = true
     ;(async () => {
@@ -116,7 +111,7 @@ export default function WorkDetail() {
   // Fetch latest portfolio data when id changes (especially for newly created works)
   useEffect(() => {
     // Skip API calls in production (static mode) - use JSON data instead
-    if ((import.meta as any).env?.PROD) {
+    if (!IS_ADMIN) {
       setIsLoadingData(false)
       return
     }
@@ -491,7 +486,7 @@ export default function WorkDetail() {
   }
 
   const toggleFavorite = async (imageUrl: string) => {
-    if ((import.meta as any).env?.PROD) return // Static mode, skip API
+    if (!IS_ADMIN) return // Static mode, skip API
     
     try {
       const res = await fetch('/api/favorites', {

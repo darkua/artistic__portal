@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from '../hooks/useTranslation'
-import portfolioData from '../data/portfolioData.json'
+import { usePortfolioData } from '../data/PortfolioDataProvider'
 import EditableText from '../components/EditableText'
 
 interface Work {
@@ -15,18 +15,13 @@ interface Work {
 export default function CV() {
   const { t, language } = useTranslation()
   const lang = language as 'en' | 'es'
+  const portfolioData = usePortfolioData()
   const [portfolioDataState, setPortfolioDataState] = useState<any>(portfolioData)
 
-  // In development, watch for JSON file changes via HMR
+  // Follow content updates (editor mode refreshes them live from the editor server)
   useEffect(() => {
-    if ((import.meta as any).hot) {
-      (import.meta as any).hot.accept('/src/data/portfolioData.json', (newModule: any) => {
-        if (newModule) {
-          setPortfolioDataState(newModule.default)
-        }
-      })
-    }
-  }, [])
+    setPortfolioDataState(portfolioData)
+  }, [portfolioData])
 
   const cv = portfolioDataState.cv
   const worksData = portfolioDataState.works as {

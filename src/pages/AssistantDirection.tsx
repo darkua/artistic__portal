@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { useTranslation } from '../hooks/useTranslation'
 import EditableText from '../components/EditableText'
 import CreateWorkForm from '../components/CreateWorkForm'
-import portfolioData from '../data/portfolioData.json'
+import { usePortfolioData } from '../data/PortfolioDataProvider'
 
 interface WorkImage {
   url: string
@@ -531,18 +531,13 @@ export default function AssistantDirection() {
   const isAdminMode = (import.meta as any).env.VITE_ADMIN_MODE === 'true'
   const [showCreateForm, setShowCreateForm] = useState(false)
   const [works, setWorks] = useState<Work[]>([])
+  const portfolioData = usePortfolioData()
   const [portfolioDataState, setPortfolioDataState] = useState<any>(portfolioData)
 
-  // In development, watch for JSON file changes via HMR
+  // Follow content updates (editor mode refreshes them live from the editor server)
   useEffect(() => {
-    if ((import.meta as any).hot) {
-      (import.meta as any).hot.accept('/src/data/portfolioData.json', (newModule: any) => {
-        if (newModule) {
-          setPortfolioDataState(newModule.default)
-        }
-      })
-    }
-  }, [])
+    setPortfolioDataState(portfolioData)
+  }, [portfolioData])
 
   // Handle thumbnail updates
   const handleThumbnailUpdate = (workId: number, newThumbnail: string) => {

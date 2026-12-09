@@ -1,24 +1,20 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from '../hooks/useTranslation'
 import HeroImage from '../components/HeroImage'
-import portfolioData from '../data/portfolioData.json'
+import { usePortfolioData } from '../data/PortfolioDataProvider'
+import { IS_ADMIN } from '../lib/admin'
 import EditableText from '../components/EditableText'
 
 export default function Home() {
   const { language } = useTranslation()
   const lang = language as 'en' | 'es'
+  const portfolioData = usePortfolioData()
   const [portfolioDataState, setPortfolioDataState] = useState<any>(portfolioData)
 
-  // In development, watch for JSON file changes via HMR
+  // Follow content updates (editor mode refreshes them live from the editor server)
   useEffect(() => {
-    if ((import.meta as any).hot) {
-      (import.meta as any).hot.accept('/src/data/portfolioData.json', (newModule: any) => {
-        if (newModule) {
-          setPortfolioDataState(newModule.default)
-        }
-      })
-    }
-  }, [])
+    setPortfolioDataState(portfolioData)
+  }, [portfolioData])
 
   const home = portfolioDataState.home
   const initialFavorites = (home && Array.isArray(home.favorites)) ? home.favorites : []
@@ -34,7 +30,7 @@ export default function Home() {
   // Load live favorites from backend so changes from hearts appear on reload
   // Skip API calls in production (static mode) - use JSON data instead
   useEffect(() => {
-    if ((import.meta as any).env?.PROD) return // Static mode, skip API
+    if (!IS_ADMIN) return // Static mode, skip API
     
     let isMounted = true
     ;(async () => {

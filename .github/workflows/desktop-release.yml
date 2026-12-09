@@ -1,0 +1,102 @@
+# Builds the Portfolio Editor desktop app for macOS (Apple Silicon + Intel) and Windows,
+# and attaches the installers to a GitHub Release.
+#
+# Release: bump "version" in desktop/package.json, commit, then
+#   git tag v0.2.0 && git push origin v0.2.0
+# (the tag must match the version). Windows installs update themselves from the release;
+# the Mac app shows a "new version available" message with a download link.
+#
+# This workflow does not deploy the website: Cloudflare builds the site on every push to main.
+
+name: Desktop app release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch: # manual run: builds the installers as workflow artifacts, no release
+
+permissions:
+  contents: write
+
+jobs:
+  # Create the release once, so the Mac and Windows jobs both upload into it.
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "Portfolio Editor $GITHUB_REF_NAME" \
+            --notes "Desktop editor for the website. Mac: download the .dmg for your Mac (arm64 = Apple Silicon, x64 = Intel). Windows: download the .exe."
+
+  build:
+    needs: release
+    if: ${{ !failure() && !cancelled() }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            target: --mac --arm64 --x64
+          - os: windows-latest
+            target: --win --x64
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            desktop/package-lock.json
+
+      - name: Check the tag matches desktop/package.json
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        run: |
+          version="v$(node -p "require('./desktop/package.json').version")"
+          if [ "$version" != "$GITHUB_REF_NAME" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match desktop/package.json version $version" >&2
+            exit 1
+          fi
+
+      - name: Install dependencies
+        run: |
+          npm ci
+          npm ci --prefix desktop
+
+      # npm only installs sharp's native binaries for the machine it runs on. The Mac job builds
+      # both Apple Silicon and Intel apps, so add the Intel binaries too.
+      - name: Add sharp binaries for Intel Macs
+        if: runner.os == 'macOS'
+        run: node desktop/scripts/ensure-sharp.mjs darwin-arm64 darwin-x64
+
+      - name: Build the editor UI (site in admin mode)
+        run: npm run build:admin
+
+      - name: Build the app main process
+        run: npm run build:main --prefix desktop
+
+      - name: Package (and publish when tagged)
+        working-directory: desktop
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then publish=always; else publish=never; fi
+          npx electron-builder --config electron-builder.yml ${{ matrix.target }} --publish "$publish"
+
+      - name: Upload installers (manual runs)
+        if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: installers-${{ runner.os }}
+          path: |
+            desktop/release/*.dmg
+            desktop/release/*.exe
+          if-no-files-found: error

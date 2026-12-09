@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { useTranslation } from '../hooks/useTranslation'
-import portfolioData from '../data/portfolioData.json'
+import { usePortfolioData } from '../data/PortfolioDataProvider'
 import EditableText from '../components/EditableText'
 
 interface WorkImage {
@@ -542,18 +542,13 @@ function WorkGrid({
 export default function Works() {
   const { t, language } = useTranslation()
   const isAdminMode = (import.meta as any).env.VITE_ADMIN_MODE === 'true'
+  const portfolioData = usePortfolioData()
   const [portfolioDataState, setPortfolioDataState] = useState<any>(portfolioData)
 
-  // In development, watch for JSON file changes via HMR
+  // Follow content updates (editor mode refreshes them live from the editor server)
   useEffect(() => {
-    if ((import.meta as any).hot) {
-      (import.meta as any).hot.accept('/src/data/portfolioData.json', (newModule: any) => {
-        if (newModule) {
-          setPortfolioDataState(newModule.default)
-        }
-      })
-    }
-  }, [])
+    setPortfolioDataState(portfolioData)
+  }, [portfolioData])
 
   const worksData = portfolioDataState.works as WorksData
   const lang = language as 'en' | 'es'

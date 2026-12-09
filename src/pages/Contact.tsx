@@ -1,22 +1,17 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from '../hooks/useTranslation'
-import portfolioData from '../data/portfolioData.json'
+import { usePortfolioData } from '../data/PortfolioDataProvider'
 import { Instagram, Facebook, MessageCircle } from 'lucide-react'
 
 export default function Contact() {
   const { t } = useTranslation()
+  const portfolioData = usePortfolioData()
   const [portfolioDataState, setPortfolioDataState] = useState<any>(portfolioData)
 
-  // In development, watch for JSON file changes via HMR
+  // Follow content updates (editor mode refreshes them live from the editor server)
   useEffect(() => {
-    if ((import.meta as any).hot) {
-      (import.meta as any).hot.accept('/src/data/portfolioData.json', (newModule: any) => {
-        if (newModule) {
-          setPortfolioDataState(newModule.default)
-        }
-      })
-    }
-  }, [])
+    setPortfolioDataState(portfolioData)
+  }, [portfolioData])
 
   const contact = portfolioDataState.contact
 

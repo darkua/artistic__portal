@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { useTranslation } from '../hooks/useTranslation'
-import portfolioData from '../data/portfolioData.json'
+import { usePortfolioData } from '../data/PortfolioDataProvider'
+import { IS_ADMIN } from '../lib/admin'
 
 // Helper functions for YouTube video detection
 function isYouTubeUrl(url: string): boolean {
@@ -170,6 +171,7 @@ function EditableGalleryTitle({
 export default function Gallery() {
   const { t, language } = useTranslation()
   const isAdminMode = (import.meta as any).env.VITE_ADMIN_MODE === 'true'
+  const portfolioData = usePortfolioData()
   const [portfolioDataState, setPortfolioDataState] = useState<any>(portfolioData)
   const [galleryImages, setGalleryImages] = useState<string[]>([])
   const [galleryTitles, setGalleryTitles] = useState<Record<string, { en: string; es: string }>>({})
@@ -182,17 +184,10 @@ export default function Gallery() {
   const [dropTargetIndex, setDropTargetIndex] = useState<number | null>(null)
   const [isDeleting, setIsDeleting] = useState(false)
   const [deleteError, setDeleteError] = useState<string | null>(null)
-
-  // In development, watch for JSON file changes via HMR
+  // Follow content updates (editor mode refreshes them live from the editor server)
   useEffect(() => {
-    if ((import.meta as any).hot) {
-      (import.meta as any).hot.accept('/src/data/portfolioData.json', (newModule: any) => {
-        if (newModule) {
-          setPortfolioDataState(newModule.default)
-        }
-      })
-    }
-  }, [])
+    setPortfolioDataState(portfolioData)
+  }, [portfolioData])
 
   // Load gallery images and titles from state
   useEffect(() => {
@@ -250,7 +245,7 @@ export default function Gallery() {
   // Load favorites so we can show which images are already selected for the hero
   // Skip API calls in production (static mode)
   useEffect(() => {
-    if ((import.meta as any).env?.PROD) return // Static mode, skip API
+    if (!IS_ADMIN) return // Static mode, skip API
     
     let isMounted = true
     ;(async () => {
@@ -295,7 +290,7 @@ export default function Gallery() {
 
   // Gallery handlers
   const toggleFavorite = async (imageUrl: string) => {
-    if ((import.meta as any).env?.PROD) return // Static mode, skip API
+    if (!IS_ADMIN) return // Static mode, skip API
     
     try {
       const res = await fetch('/api/favorites', {

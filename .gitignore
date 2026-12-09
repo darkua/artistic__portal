@@ -29,3 +29,14 @@ dist-ssr
 .env.production.local
 .env.development.local
 
+
+# Editor app
+.editor-settings.json
+uploads/
+tmp/
+desktop/dist
+desktop/app
+desktop/release
+desktop/release-client
+desktop/editor.config.json
+desktop/node_modules
