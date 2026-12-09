@@ -3,6 +3,7 @@
     "home": "HOME",
     "works": "DIRECTION",
     "news": "PERFORMANCE",
+    "camaradas": "CAMARAdas Project",
     "assistantDirection": "ASSISTANT DIRECTOR",
     "gallery": "PHOTO GALLERY",
     "cv": "CV",
@@ -86,6 +87,16 @@
     "videoUrl": "Video URL (YouTube or Vimeo)",
     "add": "Add",
     "cancel": "Cancel"
+  },
+  "camaradas": {
+    "title": "CAMARAdas Project",
+    "addProject": "Add Project",
+    "continents": {
+      "america": "AMERICA",
+      "africa": "AFRICA",
+      "asia": "ASIA",
+      "oceania": "OCEANIA"
+    },
+    "placeholder": "The projects carried out on this continent will appear here."
   }
 }
-

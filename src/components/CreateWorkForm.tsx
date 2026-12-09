@@ -4,15 +4,18 @@ import { useTranslation } from '../hooks/useTranslation'
 import { X } from 'lucide-react'
 
 interface CreateWorkFormProps {
-  category: 'theaterDirector' | 'movieDirector' | 'actress' | 'assistantDirection'
+  category: 'theaterDirector' | 'movieDirector' | 'actress' | 'assistantDirection' | 'camaradas'
   /** Direction → Cinema: put the new work in the Hand made Cinema block */
   movieSubsection?: 'handMadeCinema'
+  /** Proyecto CAMARAdas: the continent the project belongs to (projects have no year) */
+  continent?: 'america' | 'africa' | 'asia' | 'oceania'
   /** Dialog title; defaults to one based on the category */
   heading?: string
   onClose: () => void
 }
 
-export default function CreateWorkForm({ category, movieSubsection, heading, onClose }: CreateWorkFormProps) {
+export default function CreateWorkForm({ category, movieSubsection, continent, heading, onClose }: CreateWorkFormProps) {
+  const askYear = category !== 'camaradas'
   const { t, language } = useTranslation()
   const lang = language as 'en' | 'es'
   const navigate = useNavigate()
@@ -33,7 +36,7 @@ export default function CreateWorkForm({ category, movieSubsection, heading, onC
       setError('Title is required')
       return
     }
-    if (!year || isNaN(Number(year))) {
+    if (askYear && (!year || isNaN(Number(year)))) {
       setError('Valid year is required')
       return
     }
@@ -87,12 +90,13 @@ export default function CreateWorkForm({ category, movieSubsection, heading, onC
           title: {
             [lang]: title,
           },
-          year: Number(year),
+          ...(askYear ? { year: Number(year) } : {}),
           description: {
             [lang]: description,
           },
           thumbnail: uploadData.url,
           ...(movieSubsection ? { movieSubsection } : {}),
+          ...(continent ? { continent } : {}),
         }),
       })
 
@@ -162,6 +166,7 @@ export default function CreateWorkForm({ category, movieSubsection, heading, onC
             />
           </div>
 
+          {askYear && (
           <div>
             <label className="block text-sm font-medium mb-2">
               Year <span className="text-red-500">*</span>
@@ -177,6 +182,7 @@ export default function CreateWorkForm({ category, movieSubsection, heading, onC
               disabled={isSubmitting}
             />
           </div>
+          )}
 
           <div>
             <label className="block text-sm font-medium mb-2">

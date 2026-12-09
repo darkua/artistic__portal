@@ -17,6 +17,8 @@ export default function Navigation() {
     { path: '/works', key: 'nav.works', titleKey: 'works.title' },
     { path: '/assistant-direction', key: 'nav.assistantDirection', titleKey: 'assistantDirection.title' },
     { path: '/news', key: 'nav.news', titleKey: 'news.title' },
+    // Written exactly as given (mixed case), so not shown in capitals like the others
+    { path: '/camaradas', key: 'nav.camaradas', titleKey: 'camaradas.title', keepCase: true },
     { path: '/gallery', key: 'nav.gallery', titleKey: 'gallery.title' },
     { path: '/contact', key: 'nav.contact', titleKey: 'contact.title' },
   ].map((item) => ({
@@ -52,7 +54,7 @@ export default function Navigation() {
               <Link
                 key={item.path}
                 to={item.path}
-                className={`text-sm uppercase tracking-wide transition-opacity hover:opacity-70 ${
+                className={`text-sm ${'keepCase' in item && item.keepCase ? '' : 'uppercase'} tracking-wide transition-opacity hover:opacity-70 ${
                   isActive(item.path) ? 'opacity-100' : 'opacity-60'
                 }`}
               >
@@ -84,7 +86,7 @@ export default function Navigation() {
                 key={item.path}
                 to={item.path}
                 onClick={() => setIsMobileMenuOpen(false)}
-                className={`block text-sm uppercase tracking-wide transition-opacity hover:opacity-70 ${
+                className={`block text-sm ${'keepCase' in item && item.keepCase ? '' : 'uppercase'} tracking-wide transition-opacity hover:opacity-70 ${
                   isActive(item.path) ? 'opacity-100' : 'opacity-60'
                 }`}
               >

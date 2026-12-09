@@ -180,13 +180,15 @@ export default function WorkDetail() {
       actress: Work[]
       movieDirector: Work[]
       assistantDirection?: Work[]
+      camaradas?: Work[]
     } | undefined
     
     const allWorks = worksData ? [
       ...(worksData.theaterDirector || []),
       ...(worksData.actress || []),
       ...(worksData.movieDirector || []),
-      ...(worksData.assistantDirection || [])
+      ...(worksData.assistantDirection || []),
+      ...(worksData.camaradas || [])
     ] : []
     const foundWork = allWorks.find((w) => w.id === Number(id))
     
@@ -234,6 +236,7 @@ export default function WorkDetail() {
     actress: Work[]
     movieDirector: Work[]
     assistantDirection?: Work[]
+    camaradas?: Work[]
   } | undefined
   
   // Flatten all works from all categories to find by ID
@@ -241,12 +244,13 @@ export default function WorkDetail() {
     ...(worksData.theaterDirector || []),
     ...(worksData.actress || []),
     ...(worksData.movieDirector || []),
-    ...(worksData.assistantDirection || [])
+    ...(worksData.assistantDirection || []),
+    ...(worksData.camaradas || [])
   ] : []
   const work = allWorks.find((w) => w.id === Number(id))
   
   // Find work's category and index for dataPath
-  let workCategory: 'theaterDirector' | 'actress' | 'movieDirector' | 'assistantDirection' | null = null
+  let workCategory: 'theaterDirector' | 'actress' | 'movieDirector' | 'assistantDirection' | 'camaradas' | null = null
   let workIndex = -1
   
   if (work && worksData) {
@@ -272,6 +276,12 @@ export default function WorkDetail() {
       workIndex = worksData.assistantDirection.findIndex((w) => w.id === Number(id))
       if (workIndex !== -1) {
         workCategory = 'assistantDirection'
+      }
+    }
+    if (workIndex === -1 && worksData.camaradas) {
+      workIndex = worksData.camaradas.findIndex((w) => w.id === Number(id))
+      if (workIndex !== -1) {
+        workCategory = 'camaradas'
       }
     }
   }
@@ -310,6 +320,10 @@ export default function WorkDetail() {
       return '/news' // Performance page
     } else if (workCategory === 'assistantDirection') {
       return '/assistant-direction'
+    } else if (workCategory === 'camaradas') {
+      // Proyecto CAMARAdas: back to the project's continent
+      const continent = (work as { continent?: string }).continent
+      return continent ? `/camaradas/${continent}` : '/camaradas'
     } else {
       return '/works' // Direction page (theaterDirector or movieDirector)
     }
@@ -320,6 +334,9 @@ export default function WorkDetail() {
       return t('news.title') // "PERFORMANCE" or "INTERPRETACIÓN"
     } else if (workCategory === 'assistantDirection') {
       return t('assistantDirection.title') // "ASSISTANT DIRECTOR" or "AYUDANTE DE DIRECCIÓN"
+    } else if (workCategory === 'camaradas') {
+      const continent = (work as { continent?: string }).continent
+      return continent ? t(`camaradas.continents.${continent}`) : t('camaradas.title')
     } else {
       return t('works.title') // "DIRECTION" or "DIRECCIÓN"
     }
@@ -472,6 +489,9 @@ export default function WorkDetail() {
             } else if (workCategory === 'assistantDirection' && worksData.assistantDirection) {
               const idx = worksData.assistantDirection.findIndex((w: Work) => w.id === work.id)
               if (idx !== -1) worksData.assistantDirection[idx] = deleteData.work
+            } else if (workCategory === 'camaradas' && worksData.camaradas) {
+              const idx = worksData.camaradas.findIndex((w: Work) => w.id === work.id)
+              if (idx !== -1) worksData.camaradas[idx] = deleteData.work
             }
             return updated
           })
@@ -584,6 +604,9 @@ export default function WorkDetail() {
             } else if (workCategory === 'assistantDirection' && worksData.assistantDirection) {
               const idx = worksData.assistantDirection.findIndex((w: Work) => w.id === work.id)
               if (idx !== -1) worksData.assistantDirection[idx] = data.work
+            } else if (workCategory === 'camaradas' && worksData.camaradas) {
+              const idx = worksData.camaradas.findIndex((w: Work) => w.id === work.id)
+              if (idx !== -1) worksData.camaradas[idx] = data.work
             }
             return updated
           })
@@ -781,7 +804,7 @@ export default function WorkDetail() {
               {work.title[lang]}
             </h1>
           )}
-          {workCategory !== null && workIndex !== -1 ? (
+          {workCategory === 'camaradas' ? null /* projects have no year */ : workCategory !== null && workIndex !== -1 ? (
             <EditableText
               dataPath={`works.${workCategory}[${workIndex}].year`}
               language={lang}

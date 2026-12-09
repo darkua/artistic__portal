@@ -76,7 +76,7 @@ function pickVideoEmbed(work) {
 }
 
 export function findWorkById(portfolio, id) {
-  const sections = ['theaterDirector', 'actress', 'movieDirector', 'assistantDirection']
+  const sections = ['theaterDirector', 'actress', 'movieDirector', 'assistantDirection', 'camaradas']
   for (const section of sections) {
     const arr = portfolio.works?.[section]
     if (!Array.isArray(arr)) continue

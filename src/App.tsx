@@ -11,6 +11,8 @@ import WorkDetail from './pages/WorkDetail'
 import News from './pages/News'
 import Gallery from './pages/Gallery'
 import AssistantDirection from './pages/AssistantDirection'
+import Camaradas from './pages/Camaradas'
+import CamaradasContinent from './pages/CamaradasContinent'
 import CV from './pages/CV'
 import Contact from './pages/Contact'
 
@@ -29,6 +31,8 @@ function App() {
               <Route path="/works" element={<Works />} />
               <Route path="/works/:id" element={<WorkDetail />} />
               <Route path="/news" element={<News />} />
+              <Route path="/camaradas" element={<Camaradas />} />
+              <Route path="/camaradas/:continent" element={<CamaradasContinent />} />
               <Route path="/gallery" element={<Gallery />} />
               <Route path="/assistant-direction" element={<AssistantDirection />} />
               <Route path="/cv" element={<CV />} />

@@ -101,10 +101,15 @@ const workUpload = multer({
   limits: { fileSize: 50 * 1024 * 1024 }, // 50MB
 });
 
+// Every list of works in the data (works.<section>). camaradas: Proyecto CAMARAdas, one per continent.
+const WORK_SECTIONS = ['theaterDirector', 'actress', 'movieDirector', 'assistantDirection', 'camaradas'];
+// Proyecto CAMARAdas continents, in the order shown on the page
+const CAMARADAS_CONTINENTS = ['america', 'africa', 'asia', 'oceania'];
+
 // Find a work by numeric ID across all categories
 function findWorkById(portfolioData, workId) {
   if (!portfolioData.works) return null;
-  const sections = ['theaterDirector', 'actress', 'movieDirector', 'assistantDirection'];
+  const sections = WORK_SECTIONS;
   for (const section of sections) {
     const arr = portfolioData.works[section];
     if (Array.isArray(arr)) {
@@ -121,7 +126,7 @@ function findWorkById(portfolioData, workId) {
 function getNextWorkId(portfolioData) {
   if (!portfolioData.works) return 1;
   let maxId = 0;
-  const sections = ['theaterDirector', 'actress', 'movieDirector', 'assistantDirection'];
+  const sections = WORK_SECTIONS;
   for (const section of sections) {
     const arr = portfolioData.works[section];
     if (Array.isArray(arr)) {
@@ -682,11 +687,15 @@ router.put('/api/works/:workId/thumbnail', workUpload.single('thumbnail'), async
 // Create a new work
 router.post('/api/works', async (req, res) => {
   try {
-    const { category, title, year, description, thumbnail, movieSubsection } = req.body;
+    const { category, title, year, description, thumbnail, movieSubsection, continent } = req.body;
 
-    const categories = ['theaterDirector', 'movieDirector', 'actress', 'assistantDirection'];
+    const categories = WORK_SECTIONS;
     if (!category || !categories.includes(category)) {
       return res.status(400).json({ error: `Invalid category. Must be one of: ${categories.join(', ')}` });
+    }
+    // Proyecto CAMARAdas: projects belong to a continent and have no year
+    if (category === 'camaradas' && !CAMARADAS_CONTINENTS.includes(continent)) {
+      return res.status(400).json({ error: `continent must be one of: ${CAMARADAS_CONTINENTS.join(', ')}` });
     }
     if (movieSubsection !== undefined && (category !== 'movieDirector' || movieSubsection !== 'handMadeCinema')) {
       return res.status(400).json({ error: 'movieSubsection can only be "handMadeCinema", for movieDirector works' });
@@ -694,7 +703,7 @@ router.post('/api/works', async (req, res) => {
     if (!title || typeof title !== 'object') {
       return res.status(400).json({ error: 'Title is required and must be an object with language keys' });
     }
-    if (!year || typeof year !== 'number') {
+    if (category !== 'camaradas' && (!year || typeof year !== 'number')) {
       return res.status(400).json({ error: 'Year is required and must be a number' });
     }
     if (!description || typeof description !== 'object') {
@@ -751,8 +760,9 @@ router.post('/api/works', async (req, res) => {
       thumbnail,
       images: [],
       videos: [],
-      year,
+      ...(typeof year === 'number' ? { year } : {}),
       ...(movieSubsection ? { movieSubsection } : {}),
+      ...(category === 'camaradas' ? { continent } : {}),
     };
 
     // Add to the category array
@@ -887,6 +897,45 @@ router.delete('/api/works/:workId/videos', async (req, res) => {
   }
 });
 
+// Proyecto CAMARAdas: replace the picture of a continent card
+router.put('/api/camaradas/:continent/image', workUpload.single('image'), async (req, res) => {
+  const tmp = req.file?.path;
+  try {
+    const { continent } = req.params;
+    if (!CAMARADAS_CONTINENTS.includes(continent)) {
+      return res.status(400).json({ error: `continent must be one of: ${CAMARADAS_CONTINENTS.join(', ')}` });
+    }
+    if (!req.file) return res.status(400).json({ error: 'No image uploaded' });
+
+    const dir = path.join(publicDir(), 'camaradas');
+    fs.mkdirSync(dir, { recursive: true });
+    const filename = `${continent}-${Date.now()}.jpg`;
+    const result = await processWorkImage(tmp, path.join(dir, filename));
+    if (!result.success) return res.status(500).json({ error: result.error || 'Failed to process image' });
+    const url = `/camaradas/${filename}`;
+
+    const portfolioData = readPortfolioData();
+    portfolioData.camaradas ??= {};
+    portfolioData.camaradas.continents ??= {};
+    const entry = (portfolioData.camaradas.continents[continent] ??= {});
+    const previous = entry.image;
+    entry.image = url;
+    writePortfolioData(portfolioData);
+
+    // Remove the picture it replaces
+    if (typeof previous === 'string' && previous.startsWith('/camaradas/')) {
+      const old = path.join(publicDir(), previous);
+      if (old.startsWith(dir + path.sep)) fs.rmSync(old, { force: true });
+    }
+    res.json({ success: true, url });
+  } catch (error) {
+    console.error('Continent image upload error:', error);
+    res.status(500).json({ error: error.message });
+  } finally {
+    if (tmp) fs.rmSync(tmp, { force: true });
+  }
+});
+
 // Reorder works within a category
 router.put('/api/works/reorder', async (req, res) => {
   try {
@@ -896,7 +945,7 @@ router.put('/api/works/reorder', async (req, res) => {
       return res.status(400).json({ error: 'category, workId, and newIndex are required' });
     }
 
-    const validCategories = ['theaterDirector', 'actress', 'movieDirector', 'assistantDirection'];
+    const validCategories = WORK_SECTIONS;
     if (!validCategories.includes(category)) {
       return res.status(400).json({ error: `Invalid category. Must be one of: ${validCategories.join(', ')}` });
     }
@@ -935,6 +984,21 @@ router.put('/api/works/reorder', async (req, res) => {
         subsection === 'handMadeCinema' ? groupWorks : works.filter((w) => getMovieSubsection(w) === 'handMadeCinema');
 
       portfolioData.works.movieDirector = [...mainWorks, ...handMadeWorks];
+    } else if (category === 'camaradas') {
+      // Proyecto CAMARAdas: newIndex is the position among the projects of the same continent;
+      // projects of other continents keep their places.
+      const continent = works[currentIndex].continent;
+      const slots = works.map((w, i) => (w.continent === continent ? i : -1)).filter((i) => i !== -1);
+      const group = slots.map((i) => works[i]);
+      if (newIndex < 0 || newIndex >= group.length) {
+        return res.status(400).json({ error: `newIndex must be between 0 and ${group.length - 1}` });
+      }
+      const from = group.findIndex((w) => w.id === Number(workId));
+      const [moved] = group.splice(from, 1);
+      group.splice(newIndex, 0, moved);
+      slots.forEach((slot, k) => {
+        works[slot] = group[k];
+      });
     } else {
       if (newIndex < 0 || newIndex >= works.length) {
         return res.status(400).json({ error: `newIndex must be between 0 and ${works.length - 1}` });
