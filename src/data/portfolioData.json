@@ -1124,27 +1124,6 @@
           "es": ""
         },
         "year": "2026"
-      },
-      {
-        "id": 26,
-        "title": {
-          "es": "la ultima danza",
-          "en": "the last dance"
-        },
-        "description": {
-          "es": "h, dulce nostalgia\nEl sufrimiento ya comienza\nSoy solo un ser sin importancia\nLa paranoia me atrapó\nJusto en el tren cuando marchó\n\nUna última danza\nY olvidar la pena inmensa\nQuisiera huir en dónde empieza\nMi dulce nostalgia\n\nLlora el cielo y es por ti\nHoy bailaré al viento y\nCon un amor bañado en miel\nYo bailo, bailo, bailo, lo\n\nUn ruido oí, corrí a él\n¿Será mi turno de llorar? No sé\nSigo en París, aunque hay dolor\nEmprendo el vuelo, vuelo, vuelo, lo\n\nDesesperanza\nTodo anda mal desde tu ausencia\nMe esforcé y ahora mi vida\nBrilla sin algún sentido en Francia\n\nLlora el cielo y es por ti\nHoy bailaré al viento y\nCon un amor bañado en miel\nYo bailo, bailo, bailo, lo\n\nUn ruido oí, corrí a él\n¿Será mi turno de llorar? No sé\nSigo en París, aunque hay dolor\nEmprendo el vuelo, vuelo, vuelo, lo\n\nNo sé, ¿tú qué piensas?\nSi ya pagué por mis ofensas\nMi corazón va a retirarse\nYa para él no hay romance\n\nLlora el cielo y es por ti\nHoy bailaré al viento y\nCon un amor bañado en miel\nYo bailo, bailo, bailo, lo\n\nUn ruido oí, corrí a él\n¿Será mi turno de llorar? No sé\nSigo en París, aunque hay dolor\nEmprendo el vuelo, vuelo, vuelo, lo",
-          "en": "h, sweet nostalgia\nSuffering already begins\nI am just an insignificant being\nParanoia caught me\nJust on the train when it left\n\nOne last dance\nAnd forget the immense sorrow\nI would like to flee where it starts\nMy sweet nostalgia\n\nThe sky cries and it’s because of you\nToday I’ll dance to the wind and\nWith a love bathed in honey\nI dance, dance, dance, it\n\nI heard a noise, I ran to it\nWill it be my turn to cry? I don’t know\nI stay in Paris, though there is pain\nI embark on the flight, flight, flight, it\n\nDespair\nEverything goes wrong since your absence\nI tried hard and now my life\nShines without any meaning in France\n\nThe sky cries and it’s because of you\nToday I’ll dance to the wind and\nWith a love bathed in honey\nI dance, dance, dance, it\n\nI heard a noise, I ran to it\nWill it be my turn to cry? I don’t know\nI stay in Paris, though there is pain\nI embark on the flight, flight, flight, it\n\nI don’t know, what do you think?\nIf I’ve already paid for my offenses\nMy heart is going to withdraw\nThere’s no romance for him anymore\n\nThe sky cries and it’s because of you\nToday I’ll dance to the wind and\nWith a love bathed in honey\nI dance, dance, dance, it\n\nI heard a noise, I ran to it\nWill it be my turn to cry? I don’t know\nI stay in Paris, though there is pain\nI embark on the flight, flight, flight, it"
-        },
-        "thumbnail": "/works/work-1796777593317/thumbnail.jpg",
-        "images": [],
-        "videos": [
-          {
-            "url": "https://www.youtube.com/watch?v=-SH9kOKXj3w",
-            "thumbnail": "https://img.youtube.com/vi/-SH9kOKXj3w/maxresdefault.jpg"
-          }
-        ],
-        "year": 2026,
-        "movieSubsection": "handMadeCinema"
       }
     ],
     "assistantDirection": [
@@ -2458,5 +2437,5 @@
       "en": "From September 2024 to June 2025, I had the opportunity to accompany the creative process of various theater works produced in Portugal and directed by different stage directors, for whom I worked as an assistant director. Some of them fall within the academic sphere of the School of Actors In Ímpetus, others in different theaters in Lisbon."
     }
   },
-  "siteVersion": 2
+  "siteVersion": 3
 }
