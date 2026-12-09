@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from '../hooks/useTranslation'
+import EditableLabel from '../components/EditableLabel'
 import { usePortfolioData } from '../data/PortfolioDataProvider'
 import EditableText from '../components/EditableText'
 
@@ -13,7 +14,7 @@ interface Work {
 }
 
 export default function CV() {
-  const { t, language } = useTranslation()
+  const { language } = useTranslation()
   const lang = language as 'en' | 'es'
   const portfolioData = usePortfolioData()
   const [portfolioDataState, setPortfolioDataState] = useState<any>(portfolioData)
@@ -48,9 +49,7 @@ export default function CV() {
 
           {/* Bio */}
           <section className="mb-12 sm:mb-16">
-            <h2 className="text-2xl sm:text-3xl font-light mb-6">
-              {t('cv.bio.title')}
-            </h2>
+            <EditableLabel k="cv.bio.title" as="h2" className="text-2xl sm:text-3xl font-light mb-6" />
             <div className="prose prose-sm max-w-none">
               <EditableText
                 dataPath="cv.bio"
@@ -67,9 +66,7 @@ export default function CV() {
           {/* Exhibitions */}
           {sortedExhibitions.length > 0 && (
             <section>
-              <h2 className="text-2xl sm:text-3xl font-light mb-8 sm:mb-12">
-                {t('cv.exhibitions.title')}
-              </h2>
+              <EditableLabel k="cv.exhibitions.title" as="h2" className="text-2xl sm:text-3xl font-light mb-8 sm:mb-12" />
               <div className="space-y-6">
                 {sortedExhibitions.map((work) => (
                   <div key={work.id} className="border-b border-border pb-6 last:border-b-0">
@@ -93,9 +90,7 @@ export default function CV() {
           {/* Collection */}
           {cv.collection && cv.collection.length > 0 && (
             <section className="mt-12 sm:mt-16">
-              <h2 className="text-2xl sm:text-3xl font-light mb-6">
-                {t('cv.collection.title')}
-              </h2>
+              <EditableLabel k="cv.collection.title" as="h2" className="text-2xl sm:text-3xl font-light mb-6" />
               <div className="space-y-2">
                 {cv.collection.map((item: any, index: number) => (
                   <p key={index} className="text-base opacity-90">

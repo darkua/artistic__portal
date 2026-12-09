@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from '../hooks/useTranslation'
+import EditableLabel from '../components/EditableLabel'
 import EditableText from '../components/EditableText'
 import CreateWorkForm from '../components/CreateWorkForm'
 import { usePortfolioData } from '../data/PortfolioDataProvider'
@@ -632,11 +633,8 @@ export default function AssistantDirection() {
         return
       }
 
-      // Remove from local state
+      // Remove from local state (the editor also reloads the data from the server)
       setWorks((prev) => prev.filter((w) => w.id !== workId))
-      
-      // Reload page to reflect changes
-      window.location.reload()
     } catch (error: any) {
       console.error('Delete work error:', error)
       alert(error.message || 'Error deleting work')
@@ -647,9 +645,7 @@ export default function AssistantDirection() {
     <div className="w-full">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
         {/* Title */}
-        <h1 className="text-4xl sm:text-5xl lg:text-6xl font-light mb-4 sm:mb-6">
-          {t('assistantDirection.title')}
-        </h1>
+        <EditableLabel k="assistantDirection.title" as="h1" className="text-4xl sm:text-5xl lg:text-6xl font-light mb-4 sm:mb-6" />
 
         {/* Description (editable via portfolioData.json) */}
         <div className="max-w-4xl mb-10 sm:mb-12">
@@ -677,7 +673,7 @@ export default function AssistantDirection() {
             />
           ) : (
           <div className="border border-dashed border-border rounded-lg p-8 text-center text-sm opacity-60">
-            {t('assistantDirection.placeholder')}
+            <EditableLabel k="assistantDirection.placeholder" />
             {isAdminMode && (
               <div className="mt-4">
                 <button

@@ -11,6 +11,7 @@ interface EditableTextProps {
   multiline?: boolean
   noTranslate?: boolean // For non-translatable fields like year (plain values, not {en, es} objects)
   linkify?: boolean // Whether to auto-detect and linkify URLs in the text
+  placeholder?: string // Shown in the editor when the text is empty, so it can still be double-clicked
 }
 
 // URL regex pattern - matches http://, https://, and www. URLs
@@ -61,6 +62,7 @@ export default function EditableText({
   multiline = false,
   noTranslate = false,
   linkify = false,
+  placeholder,
 }: EditableTextProps) {
   // For non-translatable fields, don't pass language to the API
   const effectiveLanguage = noTranslate ? undefined : language
@@ -164,13 +166,16 @@ export default function EditableText({
     )
   }
 
+  const showPlaceholder = !children && placeholder
   return (
     <Component
-      className={`${className} ${isAdminMode ? 'cursor-text hover:bg-blue-50 transition-colors' : ''}`}
+      className={`${className} ${isAdminMode ? 'cursor-text hover:bg-blue-50 transition-colors' : ''}${
+        showPlaceholder ? ' italic opacity-40' : ''
+      }`}
       onDoubleClick={handleDoubleClick}
       title={isAdminMode ? 'Double-click to edit' : undefined}
     >
-      {linkify ? parseTextWithLinks(children) : children}
+      {showPlaceholder ? placeholder : linkify ? parseTextWithLinks(children) : children}
     </Component>
   )
 }

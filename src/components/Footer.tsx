@@ -1,8 +1,9 @@
 import { useTranslation } from '../hooks/useTranslation'
 import { usePortfolioData } from '../data/PortfolioDataProvider'
+import EditableLabel from './EditableLabel'
 
 export default function Footer() {
-  const { t } = useTranslation()
+  useTranslation() // re-render on language change
   const currentYear = new Date().getFullYear()
   // Raised by one on every publish from the editor: shows which publish is online.
   // v0 until the first publish that numbers it. Shown on hover over the copyright line.
@@ -15,7 +16,7 @@ export default function Footer() {
         <p className="text-sm text-center">
           <span className="group relative inline-block cursor-default">
             <span className="opacity-60">
-              © {currentYear} {t('footer.copyright')}
+              © {currentYear} <EditableLabel k="footer.copyright" />
             </span>
             <span
               role="tooltip"

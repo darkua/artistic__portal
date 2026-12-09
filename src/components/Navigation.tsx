@@ -6,19 +6,23 @@ import { Menu, X } from 'lucide-react'
 import { useSpotlight } from '../contexts/SpotlightContext'
 
 export default function Navigation() {
-  const { t } = useTranslation()
+  const { t, hasOverride } = useTranslation()
   const location = useLocation()
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const { activate } = useSpotlight()
 
+  // Menu entries show the page's title when the client renamed the page in the editor.
   const navItems = [
     { path: '/', key: 'nav.home' },
-    { path: '/works', key: 'nav.works' },
-    { path: '/assistant-direction', key: 'nav.assistantDirection' },
-    { path: '/news', key: 'nav.news' },
-    { path: '/gallery', key: 'nav.gallery' },
-    { path: '/contact', key: 'nav.contact' },
-  ]
+    { path: '/works', key: 'nav.works', titleKey: 'works.title' },
+    { path: '/assistant-direction', key: 'nav.assistantDirection', titleKey: 'assistantDirection.title' },
+    { path: '/news', key: 'nav.news', titleKey: 'news.title' },
+    { path: '/gallery', key: 'nav.gallery', titleKey: 'gallery.title' },
+    { path: '/contact', key: 'nav.contact', titleKey: 'contact.title' },
+  ].map((item) => ({
+    ...item,
+    key: item.titleKey && !hasOverride(item.key) && hasOverride(item.titleKey) ? item.titleKey : item.key,
+  }))
 
   const isActive = (path: string) => location.pathname === path
 

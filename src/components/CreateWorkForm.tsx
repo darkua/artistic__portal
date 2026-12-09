@@ -4,11 +4,15 @@ import { useTranslation } from '../hooks/useTranslation'
 import { X } from 'lucide-react'
 
 interface CreateWorkFormProps {
-  category: 'actress' | 'assistantDirection'
+  category: 'theaterDirector' | 'movieDirector' | 'actress' | 'assistantDirection'
+  /** Direction → Cinema: put the new work in the Hand made Cinema block */
+  movieSubsection?: 'handMadeCinema'
+  /** Dialog title; defaults to one based on the category */
+  heading?: string
   onClose: () => void
 }
 
-export default function CreateWorkForm({ category, onClose }: CreateWorkFormProps) {
+export default function CreateWorkForm({ category, movieSubsection, heading, onClose }: CreateWorkFormProps) {
   const { t, language } = useTranslation()
   const lang = language as 'en' | 'es'
   const navigate = useNavigate()
@@ -88,6 +92,7 @@ export default function CreateWorkForm({ category, onClose }: CreateWorkFormProp
             [lang]: description,
           },
           thumbnail: uploadData.url,
+          ...(movieSubsection ? { movieSubsection } : {}),
         }),
       })
 
@@ -123,9 +128,8 @@ export default function CreateWorkForm({ category, onClose }: CreateWorkFormProp
       <div className="bg-white dark:bg-gray-900 rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
         <div className="sticky top-0 bg-white dark:bg-gray-900 border-b border-border p-4 flex items-center justify-between">
           <h2 className="text-xl font-light">
-            {category === 'actress' 
-              ? t('createWork.title.performance') 
-              : t('createWork.title.assistant')}
+            {heading ||
+              (category === 'actress' ? t('createWork.title.performance') : t('createWork.title.assistant'))}
           </h2>
           <button
             type="button"

@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { useTranslation } from '../hooks/useTranslation'
+import EditableLabel from '../components/EditableLabel'
 import { usePortfolioData } from '../data/PortfolioDataProvider'
 import { IS_ADMIN } from '../lib/admin'
 
@@ -502,9 +503,7 @@ export default function Gallery() {
     <div className="w-full">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
         {/* Title */}
-        <h1 className="text-4xl sm:text-5xl lg:text-6xl font-light mb-8 sm:mb-12">
-          {t('gallery.title')}
-        </h1>
+        <EditableLabel k="gallery.title" as="h1" className="text-4xl sm:text-5xl lg:text-6xl font-light mb-8 sm:mb-12" />
 
         {/* Admin: Upload gallery images */}
         {isAdminMode && (

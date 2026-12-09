@@ -1,8 +1,11 @@
 import { Link } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { useTranslation } from '../hooks/useTranslation'
+import EditableLabel from '../components/EditableLabel'
 import { usePortfolioData } from '../data/PortfolioDataProvider'
 import EditableText from '../components/EditableText'
+import CreateWorkForm from '../components/CreateWorkForm'
+import { toast } from 'sonner'
 
 interface WorkImage {
   url: string
@@ -49,6 +52,7 @@ interface WorksData {
 function WorkItem({
   work,
   language,
+  onDelete,
   onThumbnailUpdate,
   index,
   isDragging,
@@ -60,6 +64,7 @@ function WorkItem({
 }: {
   work: Work
   language: 'en' | 'es'
+  onDelete?: (workId: number) => void
   onThumbnailUpdate?: (workId: number, newThumbnail: string) => void
   index: number
   isDragging: boolean
@@ -237,6 +242,20 @@ function WorkItem({
             {work.title[language]}
           </h3>
           <p className="text-xs opacity-60">{work.year}</p>
+          {isAdminMode && onDelete && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.preventDefault()
+                if (confirm(`Delete "${work.title[language]}"? This will also delete all associated images.`)) {
+                  onDelete(work.id)
+                }
+              }}
+              className="mt-2 text-[10px] sm:text-xs text-red-500 hover:underline"
+            >
+              Delete
+            </button>
+          )}
         </div>
       </div>
 
@@ -286,11 +305,13 @@ function WorkItem({
 function WorkGrid({
   works,
   language,
+  onDelete,
   onThumbnailUpdate,
   onReorder,
 }: {
   works: Work[]
   language: 'en' | 'es'
+  onDelete?: (workId: number) => void
   onThumbnailUpdate?: (workId: number, newThumbnail: string) => void
   onReorder?: (workId: number, newIndex: number) => void
 }) {
@@ -514,6 +535,7 @@ function WorkGrid({
             <WorkItem 
               work={work} 
               language={language} 
+              onDelete={onDelete}
               onThumbnailUpdate={onThumbnailUpdate}
               index={index}
               isDragging={draggedIndex === index}
@@ -553,6 +575,52 @@ export default function Works() {
   const worksData = portfolioDataState.works as WorksData
   const lang = language as 'en' | 'es'
   const worksPage: any = portfolioDataState.worksPage
+
+  // Which section the "new work" form adds to (null: closed)
+  const [createFor, setCreateFor] = useState<{
+    category: 'theaterDirector' | 'movieDirector'
+    movieSubsection?: typeof HAND_MADE_CINEMA_SUBSECTION
+    heading: string
+  } | null>(null)
+
+  const handleDeleteWork = async (workId: number) => {
+    try {
+      const response = await fetch(`/api/works/${workId}`, { method: 'DELETE' })
+      if (!response.ok) {
+        const data = await response.json().catch(() => null)
+        throw new Error(data?.error || `Server error: ${response.status} ${response.statusText}`)
+      }
+      // Drop it right away; the editor also reloads the data from the server.
+      setPortfolioDataState((prev: any) => {
+        const works = { ...prev.works }
+        for (const section of ['theaterDirector', 'movieDirector'] as const) {
+          if (Array.isArray(works[section])) works[section] = works[section].filter((w: Work) => w.id !== workId)
+        }
+        return { ...prev, works }
+      })
+      toast.success('Work deleted')
+    } catch (error: any) {
+      console.error('Delete work error:', error)
+      toast.error(error.message || 'Error deleting work')
+    }
+  }
+
+  const addButton = (
+    category: 'theaterDirector' | 'movieDirector',
+    heading: string,
+    movieSubsection?: typeof HAND_MADE_CINEMA_SUBSECTION
+  ) =>
+    isAdminMode && (
+      <div className="mt-8">
+        <button
+          type="button"
+          onClick={() => setCreateFor({ category, movieSubsection, heading })}
+          className="px-4 py-2 text-sm bg-black text-white rounded hover:opacity-90 transition-opacity"
+        >
+          {t('createWork.button')}
+        </button>
+      </div>
+    )
 
   // Handle thumbnail updates
   const handleThumbnailUpdate = (workId: number, newThumbnail: string) => {
@@ -636,15 +704,11 @@ export default function Works() {
   )
   const handMadeCinemaTitle =
     portfolioDataState?.worksPage?.handMadeCinema?.title?.[lang] || t('works.handMadeCinema')
-  const handMadeCinemaDescription =
-    portfolioDataState?.worksPage?.handMadeCinema?.description?.[lang] ?? ''
 
   return (
     <div className="w-full">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
-        <h1 className="text-4xl sm:text-5xl lg:text-6xl font-light mb-4 sm:mb-6">
-          {t('works.title')}
-        </h1>
+        <EditableLabel k="works.title" as="h1" className="text-4xl sm:text-5xl lg:text-6xl font-light mb-4 sm:mb-6" />
 
         {worksPage?.description && (
           <div className="max-w-4xl mb-10 sm:mb-12">
@@ -663,68 +727,52 @@ export default function Works() {
         
         {/* Theater Director Section */}
         <section className="mb-16 sm:mb-20">
-          <h2 className="text-2xl sm:text-3xl font-light mb-8 sm:mb-12">
-            {t('works.theaterDirector')}
-          </h2>
+          <EditableLabel k="works.theaterDirector" as="h2" className="text-2xl sm:text-3xl font-light mb-8 sm:mb-12" />
                {sortedTheaterDirector && sortedTheaterDirector.length > 0 ? (
                  <WorkGrid 
                    works={sortedTheaterDirector} 
                    language={lang} 
+                   onDelete={handleDeleteWork}
                    onThumbnailUpdate={handleThumbnailUpdate}
                    onReorder={(workId, newIndex) => handleReorder('theaterDirector', workId, newIndex)}
                  />
                ) : (
                  <p className="text-sm opacity-60">{t('works.noWorks')}</p>
                )}
+               {addButton('theaterDirector', `${t('createWork.button')} · ${t('works.theaterDirector')}`)}
              </section>
 
              {/* Movie Director Section */}
              <section>
-               <h2 className="text-2xl sm:text-3xl font-light mb-8 sm:mb-12">
-                 {t('works.movieDirector')}
-               </h2>
+               <EditableLabel k="works.movieDirector" as="h2" className="text-2xl sm:text-3xl font-light mb-8 sm:mb-12" />
                {mainCinemaWorks.length > 0 ? (
                  <WorkGrid 
                    works={mainCinemaWorks} 
                    language={lang} 
+                   onDelete={handleDeleteWork}
                    onThumbnailUpdate={handleThumbnailUpdate}
                    onReorder={(workId, newIndex) => handleReorder('movieDirector', workId, newIndex, 'main')}
                  />
                ) : (
                  <p className="text-sm opacity-60">{t('works.noWorks')}</p>
                )}
+               {addButton('movieDirector', `${t('createWork.button')} · ${t('works.movieDirector')}`)}
 
-               {(handMadeCinemaWorks.length > 0 || portfolioDataState?.worksPage?.handMadeCinema) && (
+               {(handMadeCinemaWorks.length > 0 || portfolioDataState?.worksPage?.handMadeCinema || isAdminMode) && (
                  <div className="mt-14 sm:mt-16 pt-10 sm:pt-12 border-t border-border">
                    <EditableText
                      dataPath="worksPage.handMadeCinema.title"
                      language={lang}
-                     className="text-xl sm:text-2xl font-light mb-4 sm:mb-6"
+                     className="text-xl sm:text-2xl font-light mb-8 sm:mb-12"
                      as="h3"
                    >
                      {handMadeCinemaTitle}
                    </EditableText>
-                   {(handMadeCinemaDescription || isAdminMode) && (
-                     <div className="max-w-4xl mb-8 sm:mb-10">
-                       <EditableText
-                         dataPath="worksPage.handMadeCinema.description"
-                         language={lang}
-                         className={`text-base sm:text-lg leading-relaxed opacity-90 whitespace-pre-line${
-                           !handMadeCinemaDescription && isAdminMode ? ' opacity-40 italic min-h-[1.5em]' : ''
-                         }`}
-                         as="p"
-                         multiline
-                         linkify
-                       >
-                         {handMadeCinemaDescription ||
-                           (isAdminMode ? 'Double-click to add a description for this section' : '')}
-                       </EditableText>
-                     </div>
-                   )}
                    {handMadeCinemaWorks.length > 0 ? (
                      <WorkGrid
                        works={handMadeCinemaWorks}
                        language={lang}
+                       onDelete={handleDeleteWork}
                        onThumbnailUpdate={handleThumbnailUpdate}
                        onReorder={(workId, newIndex) =>
                          handleReorder('movieDirector', workId, newIndex, HAND_MADE_CINEMA_SUBSECTION)
@@ -733,10 +781,24 @@ export default function Works() {
                    ) : (
                      <p className="text-sm opacity-60">{t('works.noWorks')}</p>
                    )}
+                   {addButton(
+                     'movieDirector',
+                     `${t('createWork.button')} · ${handMadeCinemaTitle}`,
+                     HAND_MADE_CINEMA_SUBSECTION
+                   )}
                  </div>
                )}
              </section>
       </div>
+
+      {createFor && (
+        <CreateWorkForm
+          category={createFor.category}
+          movieSubsection={createFor.movieSubsection}
+          heading={createFor.heading}
+          onClose={() => setCreateFor(null)}
+        />
+      )}
     </div>
   )
 }

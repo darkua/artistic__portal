@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react'
+import { toast } from 'sonner'
 import { useParams, Link } from 'react-router-dom'
 import { useTranslation } from '../hooks/useTranslation'
 import { usePortfolioData } from '../data/PortfolioDataProvider'
@@ -84,6 +85,7 @@ export default function WorkDetail() {
   const [videoUrl, setVideoUrl] = useState('')
   const [isAddingVideo, setIsAddingVideo] = useState(false)
   const [videoError, setVideoError] = useState<string | null>(null)
+  const [deletingVideo, setDeletingVideo] = useState<string | null>(null) // url of the video being deleted
 
   // Load favorites so we can show which images are already selected for the hero
   // Skip API calls in production (static mode)
@@ -482,6 +484,31 @@ export default function WorkDetail() {
       console.error('Image delete error:', error)
       setDeleteError(error.message || 'Error deleting image')
       setIsDeleting(false)
+    }
+  }
+
+  const handleDeleteVideo = async (videoUrl: string) => {
+    if (!videoUrl || !work) return
+    if (!confirm('Delete this video from the work? This cannot be undone.')) return
+    setDeletingVideo(videoUrl)
+    try {
+      const response = await fetch(`/api/works/${work.id}/videos`, {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: videoUrl }),
+      })
+      if (!response.ok) {
+        const data = await response.json().catch(() => null)
+        throw new Error(data?.error || `Server error: ${response.status} ${response.statusText}`)
+      }
+      // Update right away; the editor also reloads the data from the server.
+      setVideos((prev) => prev.filter((v) => v.url.trim() !== videoUrl.trim()))
+      toast.success('Video deleted')
+    } catch (error: any) {
+      console.error('Video delete error:', error)
+      toast.error(error.message || 'Error deleting video')
+    } finally {
+      setDeletingVideo(null)
     }
   }
 
@@ -904,6 +931,16 @@ export default function WorkDetail() {
                       </video>
                     )}
                   </div>
+                  {isAdminMode && (
+                    <button
+                      type="button"
+                      className="text-[10px] sm:text-xs text-red-500 hover:underline disabled:opacity-50"
+                      onClick={() => handleDeleteVideo(video.url)}
+                      disabled={deletingVideo !== null}
+                    >
+                      {deletingVideo === video.url ? 'Deleting…' : 'Delete'}
+                    </button>
+                  )}
                 </div>
               )
             })}

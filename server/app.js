@@ -682,10 +682,14 @@ router.put('/api/works/:workId/thumbnail', workUpload.single('thumbnail'), async
 // Create a new work
 router.post('/api/works', async (req, res) => {
   try {
-    const { category, title, year, description, thumbnail } = req.body;
+    const { category, title, year, description, thumbnail, movieSubsection } = req.body;
 
-    if (!category || !['actress', 'assistantDirection'].includes(category)) {
-      return res.status(400).json({ error: 'Invalid category. Must be "actress" or "assistantDirection"' });
+    const categories = ['theaterDirector', 'movieDirector', 'actress', 'assistantDirection'];
+    if (!category || !categories.includes(category)) {
+      return res.status(400).json({ error: `Invalid category. Must be one of: ${categories.join(', ')}` });
+    }
+    if (movieSubsection !== undefined && (category !== 'movieDirector' || movieSubsection !== 'handMadeCinema')) {
+      return res.status(400).json({ error: 'movieSubsection can only be "handMadeCinema", for movieDirector works' });
     }
     if (!title || typeof title !== 'object') {
       return res.status(400).json({ error: 'Title is required and must be an object with language keys' });
@@ -699,6 +703,34 @@ router.post('/api/works', async (req, res) => {
     if (!thumbnail || typeof thumbnail !== 'string') {
       return res.status(400).json({ error: 'Thumbnail URL is required' });
     }
+
+    // Fill the missing language by translation when it is set up, else copy the text.
+    let translation = null;
+    const fillOther = async (field) => {
+      const from = field.es ? 'es' : 'en';
+      const to = from === 'es' ? 'en' : 'es';
+      const text = field[from] || '';
+      if (field[to] || !text) return { en: field.en || text, es: field.es || text };
+      const cfg = ctx.settings?.get().translation;
+      const reason = translationUnavailableReason(cfg);
+      if (reason) {
+        translation = { translated: false, reason };
+        return { [from]: text, [to]: text };
+      }
+      try {
+        const other = await translateText(text, from, to, cfg);
+        translation = translation || { translated: true, language: to };
+        return { [from]: text, [to]: other };
+      } catch (err) {
+        console.warn('⚠️ Auto-translation of the new work failed, copying the text:', err.message);
+        translation = { translated: false, reason: err.message };
+        return { [from]: text, [to]: text };
+      }
+    };
+
+    // Translate before reading the data file: it can take seconds, and other edits may land meanwhile.
+    const workTitle = await fillOther(title);
+    const workDescription = await fillOther(description);
 
     const portfolioData = readPortfolioData();
     
@@ -714,18 +746,13 @@ router.post('/api/works', async (req, res) => {
     // Create new work object
     const newWork = {
       id: newId,
-      title: {
-        en: title.en || title.es || '',
-        es: title.es || title.en || '',
-      },
-      description: {
-        en: description.en || description.es || '',
-        es: description.es || description.en || '',
-      },
+      title: workTitle,
+      description: workDescription,
       thumbnail,
       images: [],
       videos: [],
       year,
+      ...(movieSubsection ? { movieSubsection } : {}),
     };
 
     // Add to the category array
@@ -734,7 +761,7 @@ router.post('/api/works', async (req, res) => {
 
     console.log(`✅ Created new work with id ${newId} in category ${category}`);
 
-    res.json({ success: true, work: newWork });
+    res.json({ success: true, work: newWork, translation });
   } catch (error) {
     console.error('Create work error:', error);
     res.status(500).json({ error: error.message });
@@ -806,6 +833,56 @@ router.post('/api/works/:workId/videos', async (req, res) => {
     res.json({ success: true, video: newVideo });
   } catch (error) {
     console.error('Add video error:', error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Remove a video from a work (by its URL). A video file stored with the site is deleted too.
+router.delete('/api/works/:workId/videos', async (req, res) => {
+  try {
+    const workId = Number(req.params.workId);
+    const url = typeof req.body?.url === 'string' ? req.body.url.trim() : '';
+
+    if (!workId || Number.isNaN(workId)) {
+      return res.status(400).json({ error: 'Invalid workId' });
+    }
+    if (!url) {
+      return res.status(400).json({ error: 'Video URL is required' });
+    }
+
+    const portfolioData = readPortfolioData();
+    const found = findWorkById(portfolioData, workId);
+    if (!found) {
+      return res.status(404).json({ error: `Work with id ${workId} not found` });
+    }
+
+    const { section, index, work } = found;
+    const videoIndex = Array.isArray(work.videos)
+      ? work.videos.findIndex((v) => v && typeof v.url === 'string' && v.url.trim() === url)
+      : -1;
+    if (videoIndex === -1) {
+      return res.status(404).json({ error: 'Video not found in this work' });
+    }
+
+    const [removed] = work.videos.splice(videoIndex, 1);
+    portfolioData.works[section][index] = work;
+    writePortfolioData(portfolioData);
+
+    // A file stored with the site (e.g. /works/persona/persona-teaser.mp4): delete it unless still used
+    const file = removed.url.trim();
+    if (file.startsWith('/works/') && !JSON.stringify(portfolioData).includes(JSON.stringify(file))) {
+      const filePath = path.join(publicDir(), file);
+      try {
+        if (filePath.startsWith(publicDir() + path.sep) && fs.existsSync(filePath)) fs.unlinkSync(filePath);
+      } catch (fsErr) {
+        console.warn('Failed to delete video file from disk:', fsErr);
+      }
+    }
+
+    console.log(`✅ Removed video from work ${workId}`);
+    res.json({ success: true, work });
+  } catch (error) {
+    console.error('Delete video error:', error);
     res.status(500).json({ error: error.message });
   }
 });
