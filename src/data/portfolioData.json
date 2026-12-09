@@ -2208,7 +2208,8 @@
       "/works/persona/persona-8.jpg",
       "/works/engano-quinones/engano-12.jpg",
       "/news/gallery/gallery-1770329165831.jpg",
-      "/works/engano-quinones/work-1769792590559.jpg"
+      "/works/engano-quinones/work-1769792590559.jpg",
+      "/news/gallery/gallery-1770329180728.jpg"
     ]
   },
   "worksPage": {
@@ -2435,5 +2436,6 @@
       "es": "De septiembre de 2024 a junio de 2025, tuve la ocasión de acompañar el proceso creativo de varias obras de teatro realizadas en Portugal y dirigidas por distintos directores de escena, para quienes trabajé como ayudante de dirección. Algunas de ellas se enmarcan en el ámbito académico de la Escuela de Actores In Ímpetus, otras en distintos teatros de Lisboa.",
       "en": "From September 2024 to June 2025, I had the opportunity to accompany the creative process of various theater works produced in Portugal and directed by different stage directors, for whom I worked as an assistant director. Some of them fall within the academic sphere of the School of Actors In Ímpetus, others in different theaters in Lisbon."
     }
-  }
+  },
+  "siteVersion": 1
 }
