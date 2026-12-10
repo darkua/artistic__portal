@@ -2088,6 +2088,70 @@
         "videos": [],
         "year": 2024
       }
+    ],
+    "camaradas": [
+      {
+        "id": 26,
+        "title": {
+          "es": "Proyecto CAMARAdas. Senegal",
+          "en": "Project CAMARAdas. Senegal"
+        },
+        "description": {
+          "es": "Documental del taller de Senegal de 2011.",
+          "en": "Documentary of the 2011 Senegal workshop."
+        },
+        "thumbnail": "/works/work-1796866790291/thumbnail-1796867444765.jpg",
+        "images": [
+          {
+            "url": "/works/work-1796866790291/work-1796866871009.jpg",
+            "caption": {
+              "en": "Scene from the play",
+              "es": "Escena de la obra"
+            }
+          },
+          {
+            "url": "/works/work-1796866790291/work-1796866880708.jpg",
+            "caption": {
+              "en": "Scene from the play",
+              "es": "Escena de la obra"
+            }
+          },
+          {
+            "url": "/works/work-1796866790291/work-1796866881120.jpg",
+            "caption": {
+              "en": "Scene from the play",
+              "es": "Escena de la obra"
+            }
+          }
+        ],
+        "videos": [
+          {
+            "url": "https://vimeo.com/1253466887",
+            "thumbnail": "https://vumbnail.com/1253466887.jpg"
+          }
+        ],
+        "continent": "africa"
+      },
+      {
+        "id": 27,
+        "title": {
+          "es": "Proyecto Camaradas. Argentina",
+          "en": "Comrades Project. Argentina"
+        },
+        "description": {
+          "es": "EL taller de Argentina...",
+          "en": "THE workshop of Argentina..."
+        },
+        "thumbnail": "/works/work-1796868419695/thumbnail.jpg",
+        "images": [],
+        "videos": [
+          {
+            "url": "https://www.youtube.com/watch?v=1NvzC_AMQRU",
+            "thumbnail": "https://img.youtube.com/vi/1NvzC_AMQRU/maxresdefault.jpg"
+          }
+        ],
+        "continent": "america"
+      }
     ]
   },
   "news": [
@@ -2437,5 +2501,47 @@
       "en": "From September 2024 to June 2025, I had the opportunity to accompany the creative process of various theater works produced in Portugal and directed by different stage directors, for whom I worked as an assistant director. Some of them fall within the academic sphere of the School of Actors In Ímpetus, others in different theaters in Lisbon."
     }
   },
-  "siteVersion": 3
+  "siteVersion": 4,
+  "camaradas": {
+    "description": {
+      "es": "CAMARAdas es un proyecto educativo y sensibilización social, que surge del desconocimiento de la realidad del otro. Una propuesta de comunicación a través de la fotografía, que invita a los más jóvenes a desarrollar su sentido de identidad y pertenencia.\n\nEl Proyecto CAMARAdas utiliza la fotografía como instrumento de expresión de la realidad cotidiana entre niños pertenecientes a diferentes culturas, abriendo un puente de comunicación sin fronteras entre ciudadanos de un mismo mundo.",
+      "en": "CAMARAdas is an educational and social awareness project, which arises from the lack of knowledge of the other's reality. A communication proposal through photography, which invites young people to develop their sense of identity and belonging.\n\nThe CAMARAdas Project uses photography as a tool to express everyday reality among children belonging to different cultures, opening a borderless communication bridge between citizens of the same world."
+    },
+    "continents": {
+      "africa": {
+        "description": {
+          "es": "El taller de Senegal fue realizado en Ziguinchor, capital de la Casamance.\nEn la Escuela Teranga...",
+          "en": "The Senegal workshop was held in Ziguinchor, the capital of Casamance.\nAt the Teranga School..."
+        }
+      },
+      "america": {
+        "description": {
+          "es": "EL TALLER DE ARGENTINA...",
+          "en": "THE WORKSHOP OF ARGENTINA..."
+        }
+      }
+    }
+  },
+  "labels": {
+    "camaradas": {
+      "continents": {
+        "africa": {
+          "es": "SENEGAL",
+          "en": "SENEGAL"
+        },
+        "america": {
+          "es": "ARGENTINA",
+          "en": "ARGENTINA"
+        },
+        "oceania": {
+          "es": "OCEANÍA",
+          "en": "OCEANÍA"
+        }
+      },
+      "title": {
+        "es": "Proyecto CAMARAdas",
+        "en": "Project CAMARAdas"
+      }
+    }
+  }
 }
