@@ -106,11 +106,7 @@ export default function CamaradasContinent() {
           {t('camaradas.title')}
         </Link>
 
-        <EditableLabel
-          k={`camaradas.continents.${continent}`}
-          as="h1"
-          className="text-4xl sm:text-5xl lg:text-6xl font-light mb-4 sm:mb-6"
-        />
+        <h1 className="text-4xl sm:text-5xl lg:text-6xl font-light mb-4 sm:mb-6">{t(`camaradas.continents.${continent}`)}</h1>
 
         {(description || IS_ADMIN) && (
           <div className="max-w-4xl mb-10 sm:mb-12">
