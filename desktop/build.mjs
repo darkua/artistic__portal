@@ -3,6 +3,7 @@
 // `node build.mjs --client` also builds in the settings from editor.config.json (or $EDITOR_CONFIG),
 // for an installer that works without setup. Those installers contain the GitHub token and API key:
 // give them only to the client, never upload them publicly (CI refuses to build them).
+// `--catalina`: for the build on Electron 32 that still runs on macOS 10.15 (Node 20, no update check).
 import { build } from 'esbuild'
 import { execSync } from 'child_process'
 import { fileURLToPath } from 'url'
@@ -30,6 +31,7 @@ const repoUrl = originUrl()
 // owner/repo, used for the "new version available" check (GitHub Releases).
 const releasesRepo = process.env.RELEASES_REPO || (repoUrl.match(/github\.com\/([^/]+\/[^/.]+)/) || [])[1] || ''
 
+const legacyMacos = process.argv.includes('--catalina')
 let baked = null
 if (process.argv.includes('--client')) {
   if (process.env.CI) {
@@ -56,13 +58,14 @@ await build({
   bundle: true,
   platform: 'node',
   format: 'cjs',
-  target: 'node22',
+  target: legacyMacos ? 'node20' : 'node22', // Electron 32 ships Node 20
   sourcemap: true,
   external: ['electron', 'sharp', 'electron-updater'],
   define: {
     __DEFAULT_REPO_URL__: JSON.stringify(repoUrl),
     __RELEASES_REPO__: JSON.stringify(releasesRepo),
     __BAKED_SETTINGS__: JSON.stringify(baked),
+    __LEGACY_MACOS__: JSON.stringify(legacyMacos),
   },
   logLevel: 'info',
 })

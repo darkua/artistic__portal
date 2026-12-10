@@ -92,10 +92,10 @@
     "title": "Projecto CAMARAdas",
     "addProject": "Añadir Proyecto",
     "continents": {
-      "america": "AMERICA",
-      "africa": "AFRICA",
+      "america": "AMÉRICA",
+      "africa": "ÁFRICA",
       "asia": "ASIA",
-      "oceania": "OCEANIA"
+      "oceania": "OCEANÍA"
     },
     "placeholder": "Aquí aparecerán los proyectos realizados en este continente."
   }

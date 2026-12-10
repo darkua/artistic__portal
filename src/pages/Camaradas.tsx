@@ -38,7 +38,8 @@ async function errorFrom(response: Response) {
 function ContinentCard({ continent, count }: { continent: Continent; count: number }) {
   const { t } = useTranslation()
   const data = usePortfolioData()
-  const image: string = data?.camaradas?.continents?.[continent]?.image || POSTERS[continent]
+  const custom: string | undefined = data?.camaradas?.continents?.[continent]?.image
+  const image: string = custom || POSTERS[continent]
   const [showImageForm, setShowImageForm] = useState(false)
   const [uploading, setUploading] = useState(false)
   const name = t(`camaradas.continents.${continent}`)
@@ -72,6 +73,25 @@ function ContinentCard({ continent, count }: { continent: Continent; count: numb
             alt={name}
             className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
           />
+          {/* The name is text over the picture (not drawn into it), so it follows the language and can be
+              renamed in the editor (on the continent's page). Sizes scale with the card like the poster. */}
+          {custom && <div className="absolute inset-x-0 top-0 h-2/5 bg-gradient-to-b from-white/85 to-transparent" />}
+          <div className="absolute inset-x-0 top-[9%] flex flex-col items-center text-[#1c1c1c]" style={{ containerType: 'inline-size' }}>
+            <span
+              className="whitespace-nowrap"
+              style={{
+                fontFamily: "'Helvetica Neue', Helvetica, Arial, sans-serif",
+                fontWeight: 300,
+                fontSize: '9.8cqw',
+                letterSpacing: '2.5cqw',
+                marginRight: '-2.5cqw',
+                lineHeight: 1.2,
+              }}
+            >
+              {name}
+            </span>
+            <span className="mt-[3cqw] block h-px w-[10cqw] bg-current opacity-50" />
+          </div>
         </div>
       </Link>
       {IS_ADMIN && (
