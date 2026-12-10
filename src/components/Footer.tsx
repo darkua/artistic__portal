@@ -3,12 +3,18 @@ import { usePortfolioData } from '../data/PortfolioDataProvider'
 import EditableLabel from './EditableLabel'
 
 export default function Footer() {
-  useTranslation() // re-render on language change
+  const { language } = useTranslation()
+  const data = usePortfolioData()
   const currentYear = new Date().getFullYear()
-  // Raised by one on every publish from the editor: shows which publish is online.
-  // v0 until the first publish that numbers it. Shown on hover over the copyright line.
-  const raw = usePortfolioData()?.siteVersion
+  // Raised by one on every publish from the editor: shows which publish is online, and when it was
+  // published. v0 until the first publish that numbers it. Shown on hover over the copyright line.
+  const raw = data?.siteVersion
   const siteVersion = Number.isInteger(raw) ? raw : 0
+  const publishedAt = data?.siteVersionPublishedAt ? new Date(data.siteVersionPublishedAt) : null
+  const published =
+    publishedAt && !Number.isNaN(publishedAt.getTime())
+      ? publishedAt.toLocaleString(language === 'es' ? 'es-ES' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' })
+      : null
 
   return (
     <footer className="w-full border-t border-border mt-auto">
@@ -20,9 +26,10 @@ export default function Footer() {
             </span>
             <span
               role="tooltip"
-              className="pointer-events-none absolute bottom-full left-1/2 mb-2 -translate-x-1/2 whitespace-nowrap rounded bg-black px-2 py-1 text-[11px] text-white opacity-0 shadow transition-opacity duration-150 group-hover:opacity-100"
+              className="pointer-events-none absolute bottom-full left-1/2 mb-2 -translate-x-1/2 whitespace-nowrap rounded border border-black/10 bg-white px-2 py-1 text-[11px] text-black opacity-0 shadow transition-opacity duration-150 group-hover:opacity-100"
             >
-              Version {siteVersion}
+              {language === 'es' ? 'Versión' : 'Version'} {siteVersion}
+              {published && <> · {language === 'es' ? 'publicada el' : 'published'} {published}</>}
             </span>
           </span>
         </p>
