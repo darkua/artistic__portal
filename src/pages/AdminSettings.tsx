@@ -77,6 +77,14 @@ export default function AdminSettings({ setup = false, onDone, setupError = null
   const [testResult, setTestResult] = useState<{ ok: boolean; text: string } | null>(null)
   const [setupProgress, setSetupProgress] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(setupError)
+  // Which app and editor this is (the editor updates itself from the website).
+  const [about, setAbout] = useState<{ appVersion?: string; editor?: { source: string; commit: string; date: string } | null } | null>(null)
+
+  useEffect(() => {
+    api<any>('/api/app')
+      .then(setAbout)
+      .catch(() => {})
+  }, [])
 
   useEffect(() => {
     api<PublicSettings>('/api/settings')
@@ -416,6 +424,18 @@ export default function AdminSettings({ setup = false, onDone, setupError = null
           </button>
         </div>
       </form>
+
+      {about?.appVersion && (
+        <p className="mt-8 text-center text-xs text-gray-400">
+          App {about.appVersion}
+          {about.editor?.commit && (
+            <>
+              {' · '}Editor {about.editor.commit} of {new Date(about.editor.date).toLocaleDateString()}
+              {about.editor.source === 'downloaded' ? ' (updated from the website)' : ' (built in)'}
+            </>
+          )}
+        </p>
+      )}
     </div>
   )
 }

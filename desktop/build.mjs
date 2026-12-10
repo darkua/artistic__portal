@@ -31,6 +31,17 @@ const repoUrl = originUrl()
 // owner/repo, used for the "new version available" check (GitHub Releases).
 const releasesRepo = process.env.RELEASES_REPO || (repoUrl.match(/github\.com\/([^/]+\/[^/.]+)/) || [])[1] || ''
 
+// The editor built into this app (see editorUpdates.ts): apps switch to a download from the website
+// only when its commit is newer than this one.
+function builtInEditor() {
+  const run = (cmd) => execSync(cmd, { cwd: path.join(here, '..'), stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim()
+  try {
+    return { commit: run('git rev-parse HEAD'), commitTime: Number(run('git show -s --format=%ct HEAD')) }
+  } catch {
+    return { commit: '', commitTime: 0 }
+  }
+}
+
 const legacyMacos = process.argv.includes('--catalina')
 let baked = null
 if (process.argv.includes('--client')) {
@@ -66,6 +77,7 @@ await build({
     __RELEASES_REPO__: JSON.stringify(releasesRepo),
     __BAKED_SETTINGS__: JSON.stringify(baked),
     __LEGACY_MACOS__: JSON.stringify(legacyMacos),
+    __BUILTIN_EDITOR__: JSON.stringify(builtInEditor()),
   },
   logLevel: 'info',
 })
