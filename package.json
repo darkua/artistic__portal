@@ -20,7 +20,8 @@
     "desktop:build": "npm run build:admin && npm --prefix desktop run dist:mac",
     "desktop:build:win": "npm run build:admin && npm --prefix desktop run dist:win",
     "desktop:build:client:mac": "npm run build:admin && npm --prefix desktop run dist:client:mac",
-    "desktop:build:client:win": "npm run build:admin && npm --prefix desktop run dist:client:win"
+    "desktop:build:client:win": "npm run build:admin && npm --prefix desktop run dist:client:win",
+    "desktop:build:client:mac:catalina": "npm run build:admin && npm --prefix desktop run dist:client:mac:catalina"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",

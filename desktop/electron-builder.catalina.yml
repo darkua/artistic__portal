@@ -1,0 +1,12 @@
+# Client installer for old Intel Macs on macOS 10.15 Catalina (Electron 33+ needs macOS 11).
+# Same as the client build (settings built in, never uploaded), but packaged with Electron 32,
+# the last version that supports 10.15. Main process built with `node build.mjs --client --catalina`
+# (Node 20 target, no update check: the regular updates would not run on Catalina).
+extends: ./electron-builder.client.yml
+electronVersion: 32.3.3
+mac:
+  target:
+    - target: dmg
+      arch: [x64]
+  minimumSystemVersion: '10.15'
+artifactName: Portfolio-Editor-${version}-${os}-${arch}-catalina-client.${ext}

@@ -18,6 +18,9 @@ declare const __DEFAULT_REPO_URL__: string
 declare const __RELEASES_REPO__: string
 // Settings built into client installers (`npm run desktop:build:client:*`), else null.
 declare const __BAKED_SETTINGS__: Record<string, Record<string, string>> | null
+// Build for old Macs (macOS 10.15 Catalina) on Electron 32: no update check (the regular downloads
+// need macOS 11+), and the older synchronous keychain API.
+declare const __LEGACY_MACOS__: boolean
 
 const DEV = process.argv.includes('--dev')
 const PREFERRED_PORT = 38475 // fixed so the page origin (and its local storage) stays the same between launches
@@ -134,18 +137,31 @@ function main() {
     // GitHub token and API key): say so, instead of leaving an empty screen behind the system prompt.
     win.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(STARTING_HTML)}`)
 
-    // Secrets are encrypted with the OS keychain (macOS Keychain / Windows DPAPI).
-    const canEncrypt = await safeStorage.isAsyncEncryptionAvailable()
+    // Secrets are encrypted with the OS keychain (macOS Keychain / Windows DPAPI). The async API
+    // (Electron 36+) is preferred; older Electron (the Catalina build) only has the sync one.
+    const storage = safeStorage as typeof safeStorage & {
+      isAsyncEncryptionAvailable?: () => Promise<boolean>
+      encryptStringAsync?: (s: string) => Promise<Buffer>
+      decryptStringAsync?: (b: Buffer) => Promise<{ result: string }>
+    }
+    const hasAsync = typeof storage.isAsyncEncryptionAvailable === 'function'
+    const canEncrypt = hasAsync ? await storage.isAsyncEncryptionAvailable!() : safeStorage.isEncryptionAvailable()
     if (!canEncrypt) console.warn('OS encryption unavailable: secrets will be stored unencrypted.')
     const defaults = defaultSettings({ provider: 'gemini' })
     defaults.github.repoUrl = __DEFAULT_REPO_URL__
     const settings = createSettingsStore({
       file: path.join(userData, 'settings.json'),
       defaults,
-      encrypt: canEncrypt ? async (s: string) => (await safeStorage.encryptStringAsync(s)).toString('base64') : undefined,
-      decrypt: canEncrypt
-        ? async (s: string) => (await safeStorage.decryptStringAsync(Buffer.from(s, 'base64'))).result
-        : undefined,
+      encrypt: !canEncrypt
+        ? undefined
+        : hasAsync
+          ? async (s: string) => (await storage.encryptStringAsync!(s)).toString('base64')
+          : async (s: string) => safeStorage.encryptString(s).toString('base64'),
+      decrypt: !canEncrypt
+        ? undefined
+        : hasAsync
+          ? async (s: string) => (await storage.decryptStringAsync!(Buffer.from(s, 'base64'))).result
+          : async (s: string) => safeStorage.decryptString(Buffer.from(s, 'base64')),
     })
     await settings.init()
     if (__BAKED_SETTINGS__) {
@@ -274,6 +290,7 @@ function newerVersion(latest: string, current: string) {
 
 async function checkForAppUpdate(win: BrowserWindow) {
   if (!app.isPackaged) return
+  if (__LEGACY_MACOS__) return // the published updates need macOS 11+; this build is updated by hand
   if (process.platform === 'win32') {
     const { autoUpdater } = await import('electron-updater')
     autoUpdater.logger = console
