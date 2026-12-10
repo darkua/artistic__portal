@@ -73,8 +73,8 @@ function ContinentCard({ continent, count }: { continent: Continent; count: numb
             alt={name}
             className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
           />
-          {/* The name is text over the picture (not drawn into it), so it follows the language and can be
-              renamed in the editor (on the continent's page). Sizes scale with the card like the poster. */}
+          {/* The name is text over the picture (not drawn into it), so it follows the selected language.
+              Sizes scale with the card like the poster. */}
           {custom && <div className="absolute inset-x-0 top-0 h-2/5 bg-gradient-to-b from-white/85 to-transparent" />}
           <div className="absolute inset-x-0 top-[9%] flex flex-col items-center text-[#1c1c1c]" style={{ containerType: 'inline-size' }}>
             <span

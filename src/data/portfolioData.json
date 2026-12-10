@@ -2524,20 +2524,6 @@
   },
   "labels": {
     "camaradas": {
-      "continents": {
-        "africa": {
-          "es": "SENEGAL",
-          "en": "SENEGAL"
-        },
-        "america": {
-          "es": "ARGENTINA",
-          "en": "ARGENTINA"
-        },
-        "oceania": {
-          "es": "OCEANÍA",
-          "en": "OCEANÍA"
-        }
-      },
       "title": {
         "es": "Proyecto CAMARAdas",
         "en": "Project CAMARAdas"
