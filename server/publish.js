@@ -130,8 +130,9 @@ export function createPublisher({ repoRoot, getGithub, managed = false }) {
     };
   }
 
-  // Site version: a number in the data file, raised by one on every publish. The website shows it in
-  // the footer and in /version.json, so anyone can see which publish is online.
+  // Site version: a number in the data file, raised by one on every publish, with the time of that
+  // publish. The website shows both in the footer and the number in /version.json, so anyone can see
+  // which publish is online and since when.
   const DATA_FILE = 'src/data/portfolioData.json';
   const toVersion = (data) => (Number.isInteger(data?.siteVersion) && data.siteVersion > 0 ? data.siteVersion : 0);
 
@@ -147,6 +148,7 @@ export function createPublisher({ repoRoot, getGithub, managed = false }) {
     const file = path.join(dir, DATA_FILE);
     const data = JSON.parse(fs.readFileSync(file, 'utf-8'));
     data.siteVersion = version;
+    data.siteVersionPublishedAt = new Date().toISOString();
     fs.writeFileSync(file, JSON.stringify(data, null, 2), 'utf-8');
   }
 

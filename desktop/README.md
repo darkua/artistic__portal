@@ -71,7 +71,19 @@ desktop/main.ts (Electron)
   - `publish.js` handles git.
   - `jsonMerge.js` merges the JSON structurally when publishing.
 - **Publish only commits content:** that is `src/data/portfolioData.json` and `public/`. Inside the app it also merges anything pushed to `main` in the meantime. When run from your own checkout (`npm run dev:server`), it only commits and pushes, and never merges into your working tree.
-- **The editor UI ships inside the app:** after you change the site's code or design, release a new app version so editors see it. Content always comes from the repo.
+- **The editor updates itself from the website:** see the next section. Content always comes from the repo.
+
+### Editor updates (no new installer for code changes)
+
+The installed app is a fixed shell: the window, the keychain, built-in client settings, and native modules (sharp). The editor it runs is replaceable. That means the screens (this site built in admin mode) plus the server code (`server/editor.js` and everything it imports).
+
+- **Every website build publishes the editor:** `npm run build` (and so every Cloudflare deploy) runs `scripts/build-editor.mjs`. It writes `dist/_editor/editor-<hash>.json` (screens and server code in one file, about 4 MB, no secrets) and `dist/_editor/manifest.json` (commit, commit time, SHA-256).
+- **At startup the app runs the newest editor it has** that starts: a download, else the one built into the installer. It compares them by commit time.
+- **After startup it checks `<website>/_editor/manifest.json`, and again every hour.** If the website has a newer editor, the app downloads it, checks the SHA-256, unpacks it into `<userData>/editor/<commit>/` and offers **Restart now** (or uses it at the next start). The two newest are kept.
+- **If a downloaded editor fails to start,** it is marked `.bad`, never used again, and the app starts the previous one.
+- **Settings shows which editor is running** at the bottom: built in, or updated from the website.
+- **When `SHELL_API` changes, apps need a new installer:** `server/shellApi.js` holds the contract between the shell (`desktop/main.ts`) and the editor. Raise it when `server/editor.js` changes in a way installed apps can't use, such as renamed exports or different options. Apps ignore editors with another `SHELL_API`, so after raising it, send editors a new installer. A new native dependency, or anything in `desktop/` itself, also needs a new installer.
+- **Running from source** (`desktop:dev`, `desktop:start`) always uses this checkout's code, never a download.
 
 ### Knowing when a publish is live
 
