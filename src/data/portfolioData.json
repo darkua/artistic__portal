@@ -2151,6 +2151,21 @@
           }
         ],
         "continent": "america"
+      },
+      {
+        "id": 28,
+        "title": {
+          "es": "MÉXICO",
+          "en": "MEXICO"
+        },
+        "description": {
+          "es": "El taller de México...",
+          "en": "The workshop of Mexico..."
+        },
+        "thumbnail": "/works/work-1796879586553/thumbnail.jpg",
+        "images": [],
+        "videos": [],
+        "continent": "america"
       }
     ]
   },
@@ -2501,7 +2516,7 @@
       "en": "From September 2024 to June 2025, I had the opportunity to accompany the creative process of various theater works produced in Portugal and directed by different stage directors, for whom I worked as an assistant director. Some of them fall within the academic sphere of the School of Actors In Ímpetus, others in different theaters in Lisbon."
     }
   },
-  "siteVersion": 4,
+  "siteVersion": 5,
   "camaradas": {
     "description": {
       "es": "CAMARAdas es un proyecto educativo y sensibilización social, que surge del desconocimiento de la realidad del otro. Una propuesta de comunicación a través de la fotografía, que invita a los más jóvenes a desarrollar su sentido de identidad y pertenencia.\n\nEl Proyecto CAMARAdas utiliza la fotografía como instrumento de expresión de la realidad cotidiana entre niños pertenecientes a diferentes culturas, abriendo un puente de comunicación sin fronteras entre ciudadanos de un mismo mundo.",
@@ -2516,8 +2531,8 @@
       },
       "america": {
         "description": {
-          "es": "EL TALLER DE ARGENTINA...",
-          "en": "THE WORKSHOP OF ARGENTINA..."
+          "es": "En América, el Proyecto CAMARAdas fue realizado en Argentina. Este fue el primer taller de la serie.",
+          "en": "In America, the CAMARAdas Project was carried out in Argentina. This was the first workshop of the series."
         }
       }
     }
@@ -2527,6 +2542,12 @@
       "title": {
         "es": "Proyecto CAMARAdas",
         "en": "Project CAMARAdas"
+      },
+      "continents": {
+        "america": {
+          "es": "AMÉRICA",
+          "en": "AMERICA"
+        }
       }
     }
   }
