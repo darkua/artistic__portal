@@ -2097,10 +2097,10 @@
           "en": "Project CAMARAdas. Senegal"
         },
         "description": {
-          "es": "Documental del taller de Senegal de 2011.",
-          "en": "Documentary of the 2011 Senegal workshop."
+          "es": "Mi experiencia en Senegal fue más un aprendizaje humano que docente. Las condiciones desfavorables en las que viven algunos de esos chicos no son un impedimento para sus ganas de aprender y de mostrar al mundo quiénes son, cómo viven, qué sienten... La cámara fotográfica es el instrumento ideal con el que expresar sus vivencias y reflexionar sobre el mundo que les rodea, de una forma creativa e integradora.",
+          "en": "My experience in Senegal was more a human learning than a teaching one. The unfavorable conditions in which some of those boys live are not an impediment to their desire to learn and to show the world who they are, how they live, what they feel... The photographic camera is the ideal instrument with which to express their experiences and reflect on the world that surrounds them, in a creative and inclusive way."
         },
-        "thumbnail": "/works/work-1796866790291/thumbnail-1796867444765.jpg",
+        "thumbnail": "/works/work-1796866790291/thumbnail-1796960629489.jpg",
         "images": [
           {
             "url": "/works/work-1796866790291/work-1796866871009.jpg",
@@ -2139,10 +2139,10 @@
           "en": "Comrades Project. Argentina"
         },
         "description": {
-          "es": "EL taller de Argentina...",
-          "en": "THE workshop of Argentina..."
+          "es": "“A través de la fotografía puedo mostrar a niños de otros países cómo vivimos y sentimos acá”, dice Stefi, una niña de 11 años, residente en Villa Cornú, un barrio deprimido, a las afueras de la ciudad de Córdoba (Argentina).\nStefi fue participante del primer taller del Proyecto CAMARAdas, que impartí durante el mes de octubre de 2008, en el Centro Comunitario El Vagón.",
+          "en": "“Through photography I can show children from other countries how we live and feel here”, says Stefi, an 11‑year‑old girl, resident of Villa Cornú, a depressed neighborhood on the outskirts of the city of Córdoba (Argentina).  \nStefi was a participant in the first workshop of the CAMARAdas Project, which I taught during October 2008, at the El Vagón Community Center."
         },
-        "thumbnail": "/works/work-1796868419695/thumbnail.jpg",
+        "thumbnail": "/works/work-1796868419695/thumbnail-1796959968142.jpg",
         "images": [],
         "videos": [
           {
@@ -2150,21 +2150,6 @@
             "thumbnail": "https://img.youtube.com/vi/1NvzC_AMQRU/maxresdefault.jpg"
           }
         ],
-        "continent": "america"
-      },
-      {
-        "id": 28,
-        "title": {
-          "es": "MÉXICO",
-          "en": "MEXICO"
-        },
-        "description": {
-          "es": "El taller de México...",
-          "en": "The workshop of Mexico..."
-        },
-        "thumbnail": "/works/work-1796879586553/thumbnail.jpg",
-        "images": [],
-        "videos": [],
         "continent": "america"
       }
     ]
@@ -2516,23 +2501,23 @@
       "en": "From September 2024 to June 2025, I had the opportunity to accompany the creative process of various theater works produced in Portugal and directed by different stage directors, for whom I worked as an assistant director. Some of them fall within the academic sphere of the School of Actors In Ímpetus, others in different theaters in Lisbon."
     }
   },
-  "siteVersion": 5,
+  "siteVersion": 6,
   "camaradas": {
     "description": {
-      "es": "CAMARAdas es un proyecto educativo y sensibilización social, que surge del desconocimiento de la realidad del otro. Una propuesta de comunicación a través de la fotografía, que invita a los más jóvenes a desarrollar su sentido de identidad y pertenencia.\n\nEl Proyecto CAMARAdas utiliza la fotografía como instrumento de expresión de la realidad cotidiana entre niños pertenecientes a diferentes culturas, abriendo un puente de comunicación sin fronteras entre ciudadanos de un mismo mundo.",
-      "en": "CAMARAdas is an educational and social awareness project, which arises from the lack of knowledge of the other's reality. A communication proposal through photography, which invites young people to develop their sense of identity and belonging.\n\nThe CAMARAdas Project uses photography as a tool to express everyday reality among children belonging to different cultures, opening a borderless communication bridge between citizens of the same world."
+      "es": "CAMARAdas es un proyecto educativo y de sensibilización social, que surge del desconocimiento de la realidad del otro. Una propuesta de comunicación a través de la fotografía, que invita a los más jóvenes a desarrollar su sentido de identidad y pertenencia.\n\nEl Proyecto CAMARAdas utiliza la fotografía como instrumento para que niños de los cinco continentes expresen su realidad cotidiana, abriendo un puente de comunicación sin fronteras entre ciudadanos de un mismo mundo.\nhttps://proyectocamaradas.blogspot.com/\n\nEn el taller de fotografía, además de la creación y el aprendizaje técnico de la cámara fotográfica, y el revelado de fotografías en blanco y negro de manera tradicional, se realizan fotomaratones para potenciar la creatividad, estimular la autoestima y potenciar las relaciones con el entorno.\n",
+      "en": "CAMARAdas is an educational and social‑awareness project that arises from the lack of knowledge about the reality of the other. A communication proposal through photography that invites young people to develop their sense of identity and belonging.\n\nThe CAMARAdas Project uses photography as a tool for children from the five continents to express their everyday reality, opening a borderless communication bridge among citizens of the same world.\nhttps://proyectocamaradas.blogspot.com/\n\nIn the photography workshop, in addition to the creation and technical learning of the photographic camera, and the traditional development of black‑and‑white photographs, photomarathons are held to boost creativity, stimulate self‑esteem, and enhance relationships with the environment."
     },
     "continents": {
       "africa": {
         "description": {
-          "es": "El taller de Senegal fue realizado en Ziguinchor, capital de la Casamance.\nEn la Escuela Teranga...",
-          "en": "The Senegal workshop was held in Ziguinchor, the capital of Casamance.\nAt the Teranga School..."
+          "es": "En África, el taller se desarrolló en Senegal, concretamente en Casamance. En la Escuela Teranga de Ziguinchor, en mayo y junio de 2011.",
+          "en": "In Africa, the workshop took place in Senegal, specifically in Casamance.  \nAt the Teranga School in Ziguinchor, in May and June 2011."
         }
       },
       "america": {
         "description": {
-          "es": "En América, el Proyecto CAMARAdas fue realizado en Argentina. Este fue el primer taller de la serie.",
-          "en": "In America, the CAMARAdas Project was carried out in Argentina. This was the first workshop of the series."
+          "es": "En América, el Proyecto CAMARAdas fue realizado en Argentina. Este fue el primer taller de la serie. El documental del taller fue seleccionado para el I Festival de Cine Solidario de Granada.",
+          "en": "In America, the CAMARAdas Project was carried out in Argentina. This was the first workshop of the series. The workshop documentary was selected for the I Festival de Cine Solidario de Granada."
         }
       }
     }
@@ -2551,5 +2536,5 @@
       }
     }
   },
-  "siteVersionPublishedAt": "2026-12-10T02:16:11.000Z"
+  "siteVersionPublishedAt": "2026-12-11T04:02:35.735Z"
 }
