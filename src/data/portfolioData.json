@@ -2705,13 +2705,6 @@
             }
           },
           {
-            "url": "/works/work-1796866790291/work-1797485860255.jpg",
-            "caption": {
-              "en": "Scene from the play",
-              "es": "Escena de la obra"
-            }
-          },
-          {
             "url": "/works/work-1796866790291/work-1797485863002.jpg",
             "caption": {
               "en": "Scene from the play",
@@ -2775,14 +2768,21 @@
             }
           },
           {
-            "url": "/works/work-1796866790291/work-1797485848769.jpg",
+            "url": "/works/work-1796866790291/work-1797485890031.jpg",
             "caption": {
               "en": "Scene from the play",
               "es": "Escena de la obra"
             }
           },
           {
-            "url": "/works/work-1796866790291/work-1797485890031.jpg",
+            "url": "/works/work-1796866790291/work-1797485860255.jpg",
+            "caption": {
+              "en": "Scene from the play",
+              "es": "Escena de la obra"
+            }
+          },
+          {
+            "url": "/works/work-1796866790291/work-1797485848769.jpg",
             "caption": {
               "en": "Scene from the play",
               "es": "Escena de la obra"
@@ -3454,7 +3454,7 @@
       "en": "From September 2024 to June 2025, I had the opportunity to accompany the creative process of various theater works produced in Portugal and directed by different stage directors, for whom I worked as an assistant director. Some of them fall within the academic sphere of the School of Actors In Ímpetus, others in different theaters in Lisbon."
     }
   },
-  "siteVersion": 13,
+  "siteVersion": 14,
   "camaradas": {
     "description": {
       "es": "CAMARAdas es un proyecto educativo y de sensibilización social, que surge del desconocimiento de la realidad del otro. Una propuesta de comunicación a través de la fotografía, que invita a los más jóvenes a desarrollar su sentido de identidad y pertenencia.\n\nEl Proyecto CAMARAdas utiliza la fotografía como instrumento para que niños de diferentes culturas expresen su realidad cotidiana, abriendo un puente de comunicación sin fronteras entre ciudadanos de un mismo mundo.\nhttps://proyectocamaradas.blogspot.com/\n\nEn el taller de fotografía, además de la creación y el aprendizaje técnico de la cámara fotográfica, y el revelado de fotografías en blanco y negro de manera tradicional, se realizan fotomaratones para potenciar la creatividad, estimular la autoestima y potenciar las relaciones con el entorno.\n",
@@ -3489,5 +3489,5 @@
       }
     }
   },
-  "siteVersionPublishedAt": "2026-12-17T05:59:42.077Z"
+  "siteVersionPublishedAt": "2026-12-17T07:10:03.406Z"
 }
